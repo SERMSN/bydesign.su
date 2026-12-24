@@ -96,9 +96,74 @@ $works = [
         'sort_order' => 60,
         'categories' => ['video'],
     ],
+    [
+        'slug' => 'gorkiy-med',
+        'title' => 'ГОРЬКИЙ МЁД — AI-клип',
+        'short_description' => 'AI-клип о любви с горьким послевкусием: сцена, дождь, кофейня и финальное объятие.',
+        'description' => "«Горький мёд» — короткий AI-клип о любви, в которой сладость и горечь идут рука об руку. Героиня проходит путь от сцены с ретро-микрофоном через дождливый город и тихую кофейню к финальной встрече в гостиничном коридоре.\n\nВизуальный язык — тёплый янтарный свет, холодный неон улицы, мягкая зернистость и крупные планы. Генеративные кадры собраны в музыкальный монтаж: AI отвечает за фактуру, свет и движение, автор — за ритм, драматургию и цвет.\n\nКлип — пример того, как AI становится частью авторского языка: каждый кадр можно остановить как самостоятельный постер, а история остаётся цельной.",
+        'rating' => 5.0,
+        'project_year' => 2026,
+        'role' => 'AI art director / Motion designer',
+        'client' => 'bydesign',
+        'tools' => 'Generative video, AI art direction, Edit, Color, Sound',
+        'is_featured' => 1,
+        'sort_order' => 5,
+        'categories' => ['video', 'ai-design'],
+        'cover_image' => 'images/covers/2026/12/bfeab29783a1d922469634bbe334cb30.webp',
+        'video_type' => 'file',
+        'video_path' => 'videos/2026/12/4a14515b8f4244424a87c9fc903cb0e1.mp4',
+        'video_poster' => 'images/posters/2026/12/bbb19b10fcda09ff9e076918c11a3551.webp',
+        'video_duration' => 56,
+        'images' => [
+            [
+                'path' => 'images/gallery/2026/12/d87236aacf249d4e353371f1e4d8e7d4.webp',
+                'alt' => 'Кадр из AI-клипа «Горький мёд»: дождливый город',
+            ],
+            [
+                'path' => 'images/gallery/2026/12/6d42f2d741714e83adf0cb0bc3324c8c.webp',
+                'alt' => 'Кадр из AI-клипа «Горький мёд»: объятие в отеле',
+            ],
+        ],
+    ],
 ];
 
 try {
+    $mediaRoot = realpath(__DIR__ . '/../database/seed/media');
+    $mediaCopied = 0;
+
+    if ($mediaRoot !== false) {
+        $mediaFiles = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($mediaRoot, FilesystemIterator::SKIP_DOTS)
+        );
+
+        foreach ($mediaFiles as $mediaFile) {
+            if (!$mediaFile->isFile()) {
+                continue;
+            }
+
+            $relativePath = ltrim(
+                substr($mediaFile->getPathname(), strlen($mediaRoot)),
+                DIRECTORY_SEPARATOR
+            );
+            $destination = rtrim((string) $settings['uploads']['media_path'], '/') . '/' . $relativePath;
+            $directory = dirname($destination);
+
+            if (!is_dir($directory) && !mkdir($directory, 0775, true) && !is_dir($directory)) {
+                throw new RuntimeException('Не удалось создать папку для media: ' . $directory);
+            }
+
+            if (!copy($mediaFile->getPathname(), $destination)) {
+                throw new RuntimeException('Не удалось скопировать media: ' . $relativePath);
+            }
+
+            $mediaCopied++;
+        }
+    }
+
+    if ($mediaCopied > 0) {
+        fwrite(STDOUT, sprintf("Seed media copied: %d files.\n", $mediaCopied));
+    }
+
     $pdo->beginTransaction();
 
     $categoryStatement = $pdo->prepare(
@@ -122,52 +187,99 @@ try {
 
     $worksCount = (int) $pdo->query('SELECT COUNT(*) FROM works')->fetchColumn();
 
-    if ($worksCount === 0) {
-        $workStatement = $pdo->prepare(
-            'INSERT INTO works
-                (slug, title, short_description, description, cover_image, rating, project_year, role, client, tools, status, is_featured, sort_order, video_type)
-             VALUES
-                (:slug, :title, :short_description, :description, NULL, :rating, :project_year, :role, :client, :tools, :status, :is_featured, :sort_order, :video_type)'
-        );
-        $pivotStatement = $pdo->prepare(
-            'INSERT INTO work_categories (work_id, category_id, is_primary) VALUES (:work_id, :category_id, :is_primary)'
-        );
+    $workStatement = $pdo->prepare(
+        'INSERT INTO works
+            (slug, title, short_description, description, cover_image, rating, project_year, role, client, tools, status, is_featured, sort_order, video_type, video_path, video_poster, video_duration)
+         VALUES
+            (:slug, :title, :short_description, :description, :cover_image, :rating, :project_year, :role, :client, :tools, :status, :is_featured, :sort_order, :video_type, :video_path, :video_poster, :video_duration)'
+    );
+    $pivotStatement = $pdo->prepare(
+        'INSERT INTO work_categories (work_id, category_id, is_primary) VALUES (:work_id, :category_id, :is_primary)'
+    );
+    $imageStatement = $pdo->prepare(
+        'INSERT INTO work_images (work_id, path, alt, sort_order) VALUES (:work_id, :path, :alt, :sort_order)'
+    );
 
-        foreach ($works as $work) {
-            $workStatement->execute([
-                'slug' => $work['slug'],
-                'title' => $work['title'],
-                'short_description' => $work['short_description'],
-                'description' => $work['description'],
-                'rating' => $work['rating'],
-                'project_year' => $work['project_year'],
-                'role' => $work['role'],
-                'client' => $work['client'],
-                'tools' => $work['tools'],
-                'status' => 'published',
-                'is_featured' => $work['is_featured'],
-                'sort_order' => $work['sort_order'],
-                'video_type' => 'none',
-            ]);
+    $seedWork = static function (array $work) use (
+        $pdo,
+        $workStatement,
+        $pivotStatement,
+        $imageStatement,
+        $categoryIds
+    ): int {
+        $workStatement->execute([
+            'slug' => $work['slug'],
+            'title' => $work['title'],
+            'short_description' => $work['short_description'],
+            'description' => $work['description'],
+            'cover_image' => $work['cover_image'] ?? null,
+            'rating' => $work['rating'],
+            'project_year' => $work['project_year'],
+            'role' => $work['role'],
+            'client' => $work['client'],
+            'tools' => $work['tools'],
+            'status' => 'published',
+            'is_featured' => $work['is_featured'],
+            'sort_order' => $work['sort_order'],
+            'video_type' => $work['video_type'] ?? 'none',
+            'video_path' => $work['video_path'] ?? null,
+            'video_poster' => $work['video_poster'] ?? null,
+            'video_duration' => $work['video_duration'] ?? null,
+        ]);
 
-            $workId = (int) $pdo->lastInsertId();
+        $workId = (int) $pdo->lastInsertId();
 
-            foreach ($work['categories'] as $categoryIndex => $categorySlug) {
-                if (!isset($categoryIds[$categorySlug])) {
-                    continue;
-                }
-
-                $pivotStatement->execute([
-                    'work_id' => $workId,
-                    'category_id' => $categoryIds[$categorySlug],
-                    'is_primary' => $categoryIndex === 0 ? 1 : 0,
-                ]);
+        foreach ($work['categories'] as $categoryIndex => $categorySlug) {
+            if (!isset($categoryIds[$categorySlug])) {
+                continue;
             }
+
+            $pivotStatement->execute([
+                'work_id' => $workId,
+                'category_id' => $categoryIds[$categorySlug],
+                'is_primary' => $categoryIndex === 0 ? 1 : 0,
+            ]);
+        }
+
+        foreach ($work['images'] ?? [] as $imageIndex => $image) {
+            $imageStatement->execute([
+                'work_id' => $workId,
+                'path' => $image['path'],
+                'alt' => $image['alt'],
+                'sort_order' => ($imageIndex + 1) * 10,
+            ]);
+        }
+
+        return $workId;
+    };
+
+    if ($worksCount === 0) {
+        foreach ($works as $work) {
+            $seedWork($work);
         }
 
         fwrite(STDOUT, sprintf("Seeded %d works.\n", count($works)));
     } else {
         fwrite(STDOUT, "Works already exist, demo seed skipped.\n");
+    }
+
+    $exampleWork = null;
+
+    foreach ($works as $work) {
+        if ($work['slug'] === 'gorkiy-med') {
+            $exampleWork = $work;
+            break;
+        }
+    }
+
+    if ($exampleWork !== null) {
+        $existingExample = $pdo->prepare('SELECT id FROM works WHERE slug = :slug LIMIT 1');
+        $existingExample->execute(['slug' => $exampleWork['slug']]);
+
+        if ($existingExample->fetchColumn() === false) {
+            $seedWork($exampleWork);
+            fwrite(STDOUT, "Seeded gorkiy-med example.\n");
+        }
     }
 
     $profileCount = (int) $pdo->query('SELECT COUNT(*) FROM profile')->fetchColumn();

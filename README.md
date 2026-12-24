@@ -25,6 +25,8 @@
   с мультикатегориями, загрузка обложки и галереи (GD → WebP), MP4-загрузка
   или URL, FFmpeg faststart/постер/длительность, управление категориями и профилем.
 - **Медиа:** `storage/media` (named volume), отдача через Nginx `/media/`.
+- **Пример контента:** AI-клип «Горький мёд» (видео, обложка, 2 слайда, постер) включён
+  в seed; медиа примера лежит в `database/seed/media` и переносится при развёртывании.
 - Тёмная/светлая тема: системная по умолчанию, выбор сохраняется в `localStorage`.
 - Самохостинг Manrope + Inter, без Google Fonts в рантайме.
 - Адаптив, мобильное меню, focus-visible, skip-link, `prefers-reduced-motion`.
@@ -61,9 +63,11 @@ mkdir -p "$DOCKER_CONFIG"
 ```
 
 Миграции применяются автоматически при старте `app`: entrypoint ждёт MySQL и запускает
-`migrate`. Демо-данные (6 работ, 3 категории) засеваются только при `APP_SEED=true`;
-в `.env.example` он выключен, чтобы случайно не залить демо в production. Повторный seed
-не перезаписывает существующие работы.
+`migrate`. Демо-данные (7 работ, включая AI-клип «Горький мёд», и 3 категории) засеваются
+только при `APP_SEED=true`; в `.env.example` он выключен, чтобы случайно не залить демо
+в production. Медиа примера лежит в `database/seed/media` и при seed копируется в
+`storage/media`. Повторный seed не перезаписывает существующие работы, но досоздаёт
+пример `gorkiy-med`, если его ещё нет.
 
 ## Разработка
 
@@ -161,6 +165,7 @@ app/                 Controllers, Repositories, Support
 bootstrap/app.php    сборка Slim, Twig, ленивое подключение к БД, error handler
 config/settings.php  настройки из env
 database/migrations/ SQL-миграции
+database/seed/       медиа примеров для seed
 bin/                 migrate, seed, wait-for-db, create-admin
 public/              docroot, assets, index.php, favicon
 resources/views/     Twig-шаблоны
