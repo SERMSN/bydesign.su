@@ -76,7 +76,7 @@ mkdir -p "$DOCKER_CONFIG"
 
 ```bash
 # системные пакеты, PHP/FPM, nginx, MySQL, FFmpeg, права и проект
-sudo APP_DIR=/var/www/bydesign bash deploy/check-host.sh
+sudo APP_DIR=/var/www/bydesign.su bash deploy/check-host.sh
 
 # приложение, .env, БД, медиа (можно запускать отдельно)
 php deploy/check-app.php
@@ -106,7 +106,7 @@ Workflow: [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
 - собирает production-`vendor` через `composer install --no-dev` на PHP 8.4;
 - проверяет синтаксис PHP;
-- синхронизирует проект в `/var/www/bydesign/` через `rsync --delete`;
+- синхронизирует проект в `/var/www/bydesign.su/` через `rsync --delete`;
 - сохраняет на сервере `.env`, `storage/` и `.well-known/` — они исключены из синхронизации;
 - запускает `php bin/migrate.php`;
 - выставляет владельца `www-data` и права на `storage`, очищает Twig-кэш;
@@ -114,8 +114,8 @@ Workflow: [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
 Перед первым деплоем на сервере должны быть:
 
-- Nginx с `root /var/www/bydesign/public;`;
-- файл `/var/www/bydesign/.env` с production-настройками (`APP_DEBUG=false`,
+- Nginx с `root /var/www/bydesign.su/public;`;
+- файл `/var/www/bydesign.su/.env` с production-настройками (`APP_DEBUG=false`,
   `DB_HOST=127.0.0.1`);
 - MySQL с базой и пользователем из `.env`;
 - каталог `storage/media` с текущими медиа или seeds для первичного заполнения.

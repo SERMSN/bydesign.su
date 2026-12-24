@@ -4,7 +4,7 @@
 # Только чтение: ничего не устанавливает, не запускает и не меняет.
 #
 # Запуск (обычно от root, чтобы были доступны nginx -t, ufw и проверки www-data):
-#   sudo APP_DIR=/var/www/bydesign bash deploy/check-host.sh
+#   sudo APP_DIR=/var/www/bydesign.su bash deploy/check-host.sh
 #
 # Либо из каталога проекта:
 #   sudo bash deploy/check-host.sh
@@ -19,7 +19,7 @@ if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
 Проверка Ubuntu-хоста для нативного развёртывания bydesign.
 
 Использование:
-  sudo APP_DIR=/var/www/bydesign bash deploy/check-host.sh
+  sudo APP_DIR=/var/www/bydesign.su bash deploy/check-host.sh
 
 Скрипт проверяет:
   - ОС, место на диске, память;
