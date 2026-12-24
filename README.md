@@ -156,6 +156,7 @@ make logs        # логи app + nginx
 make shell       # shell внутри app
 make migrate     # применить миграции
 make seed        # запустить seed вручную
+make export-seed # пересобрать database/seed из текущей БД
 make fresh       # удалить БД и media, поднять заново (разрушительно)
 make lint        # php -l по проекту
 ```

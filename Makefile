@@ -1,4 +1,4 @@
-.PHONY: up down dev logs migrate seed fresh shell lint
+.PHONY: up down dev logs migrate seed export-seed fresh shell lint
 
 up:
 	docker compose up -d --build
@@ -17,6 +17,9 @@ migrate:
 
 seed:
 	docker compose exec app php bin/seed.php
+
+export-seed:
+	docker compose exec app php bin/export-seed.php
 
 fresh:
 	docker compose down -v
