@@ -211,6 +211,9 @@ try {
     $imageStatement = $pdo->prepare(
         'INSERT INTO work_images (work_id, path, alt, sort_order) VALUES (:work_id, :path, :alt, :sort_order)'
     );
+    $imageOrderStatement = $pdo->prepare(
+        'UPDATE work_images SET sort_order = :sort_order WHERE work_id = :work_id AND path = :path'
+    );
 
     $seedWork = static function (array $work) use (
         $pdo,
@@ -287,10 +290,54 @@ try {
     if ($exampleWork !== null) {
         $existingExample = $pdo->prepare('SELECT id FROM works WHERE slug = :slug LIMIT 1');
         $existingExample->execute(['slug' => $exampleWork['slug']]);
+        $exampleId = $existingExample->fetchColumn();
 
-        if ($existingExample->fetchColumn() === false) {
+        if ($exampleId === false) {
             $seedWork($exampleWork);
             fwrite(STDOUT, "Seeded gorkiy-med example.\n");
+        } else {
+            $exampleId = (int) $exampleId;
+            $existingImages = $pdo->prepare('SELECT path FROM work_images WHERE work_id = :work_id');
+            $existingImages->execute(['work_id' => $exampleId]);
+            $existingPaths = array_flip($existingImages->fetchAll(PDO::FETCH_COLUMN));
+            $missingImages = 0;
+
+            foreach ($exampleWork['images'] ?? [] as $imageIndex => $image) {
+                if (isset($existingPaths[$image['path']])) {
+                    continue;
+                }
+
+                $imageStatement->execute([
+                    'work_id' => $exampleId,
+                    'path' => $image['path'],
+                    'alt' => $image['alt'],
+                    'sort_order' => ($imageIndex + 1) * 10,
+                ]);
+                $missingImages++;
+            }
+
+            if ($missingImages > 0) {
+                $canonicalPaths = array_column($exampleWork['images'] ?? [], 'path');
+                $currentImages = $pdo->prepare('SELECT path FROM work_images WHERE work_id = :work_id');
+                $currentImages->execute(['work_id' => $exampleId]);
+                $currentPaths = $currentImages->fetchAll(PDO::FETCH_COLUMN);
+                $sortedCurrentPaths = $currentPaths;
+                $sortedCanonicalPaths = $canonicalPaths;
+                sort($sortedCurrentPaths);
+                sort($sortedCanonicalPaths);
+
+                if ($sortedCurrentPaths === $sortedCanonicalPaths) {
+                    foreach ($canonicalPaths as $imageIndex => $path) {
+                        $imageOrderStatement->execute([
+                            'work_id' => $exampleId,
+                            'path' => $path,
+                            'sort_order' => ($imageIndex + 1) * 10,
+                        ]);
+                    }
+                }
+
+                fwrite(STDOUT, sprintf("Added %d missing gorkiy-med gallery images.\n", $missingImages));
+            }
         }
     }
 
