@@ -112,7 +112,8 @@ Workflow: [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
   из синхронизации;
 - запускает `php bin/migrate.php`;
 - не запускает `php bin/seed.php`: seed остаётся ручным, его можно выполнить на сервере
-  после деплоя;
+  после деплоя; серверный `database/seed` пересобирается командой
+  `sudo php8.4 bin/export-seed.php`;
 - выставляет владельца `www-data` и права на `storage`, очищает Twig-кэш;
 - перезагружает PHP-FPM, если у SSH-пользователя есть root или sudo без пароля.
 
