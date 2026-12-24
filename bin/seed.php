@@ -11,133 +11,7 @@ $categories = [
     ['video', 'Видео', 30],
 ];
 
-$works = [
-    [
-        'slug' => 'aura-fintech',
-        'title' => 'AURA — финтех без трения',
-        'short_description' => 'Мобильный банк с умными сценариями накоплений',
-        'description' => "Переосмыслили мобильный банк для молодой аудитории: убрали визуальный шум, собрали сценарии накоплений в понятные шаги и спроектировали дизайн-систему, которая масштабируется на 40+ экранов.\n\nВ основе — спокойная тёмная тема, крупные числа и один акцентный сигнал. Пользователь видит цель, прогресс и следующий шаг без лишних переходов.",
-        'rating' => 5.0,
-        'project_year' => 2026,
-        'role' => 'Product designer',
-        'client' => 'AURA',
-        'tools' => 'UX research, UI kit, Prototyping, Motion',
-        'is_featured' => 1,
-        'sort_order' => 10,
-        'categories' => ['ux-ui'],
-    ],
-    [
-        'slug' => 'soma-ai',
-        'title' => 'SOMA — AI-ассистент',
-        'short_description' => 'Продукт и айдентика генеративного инструмента',
-        'description' => "SOMA помогает дизайн-командам формулировать промпты и собирать мудборды. Мы спроектировали сценарий от пустого поля до готовой визуальной гипотезы и собрали айдентику, в которой технология не выглядит холодной.\n\nТёплая градиентная сфера стала главным образом продукта: она реагирует на запрос, задаёт тон и работает в статике и в motion-роликах.",
-        'rating' => 4.9,
-        'project_year' => 2026,
-        'role' => 'Product designer / Art director',
-        'client' => 'SOMA',
-        'tools' => 'Product design, AI art direction, Design system',
-        'is_featured' => 1,
-        'sort_order' => 20,
-        'categories' => ['ai-design', 'ux-ui'],
-    ],
-    [
-        'slug' => 'nord-shop',
-        'title' => 'NORD — e-commerce',
-        'short_description' => 'Каталог, AR-примерка и бесшовный чекаут',
-        'description' => "Интернет-магазин предметов интерьера с медленной, тактильной эстетикой. Задача — сохранить ощущение физического объекта в цифровом каталоге и сократить путь до покупки.\n\nСобрали каталог с крупными фотографиями, AR-примеркой и чекаутом в три шага. Отдельная гордость — дизайн-система, которая одинаково работает на витрине и в админке.",
-        'rating' => 4.8,
-        'project_year' => 2025,
-        'role' => 'UX/UI designer',
-        'client' => 'NORD',
-        'tools' => 'UX, UI, Design system, Prototyping',
-        'is_featured' => 1,
-        'sort_order' => 30,
-        'categories' => ['ux-ui'],
-    ],
-    [
-        'slug' => 'glow-campaign',
-        'title' => 'GLOW — AI-кампания',
-        'short_description' => 'Генеративная визуальная система для бьюти-бренда',
-        'description' => "Для запуска новой линейки GLOW мы собрали генеративную визуальную систему: десятки уникальных постеров из одного набора правил, палитры и текстур.\n\nКампания жила в соцсетях, на OOH-носителях и в email. AI здесь — не эффект ради эффекта, а способ масштабировать авторский жест.",
-        'rating' => 5.0,
-        'project_year' => 2025,
-        'role' => 'AI art director',
-        'client' => 'GLOW',
-        'tools' => 'AI art direction, Art direction, Motion',
-        'is_featured' => 1,
-        'sort_order' => 40,
-        'categories' => ['ai-design'],
-    ],
-    [
-        'slug' => 'vector-film',
-        'title' => 'VECTOR — launch film',
-        'short_description' => 'Сценарий, режиссура и постпродакшн ролика',
-        'description' => "Короткий фильм для запуска продукта: 90 секунд на стыке CGI и документальной съёмки. Отвечали за сценарий, раскадровку, режиссуру и финальный постпродакшн.\n\nВизуальный язык — закатный градиент, медленные проезды и типографика, которая дышит вместе с монтажом.",
-        'rating' => 4.7,
-        'project_year' => 2024,
-        'role' => 'Creative director',
-        'client' => 'VECTOR',
-        'tools' => 'Script, Direction, Edit, Color, Sound',
-        'is_featured' => 0,
-        'sort_order' => 50,
-        'categories' => ['video', 'ai-design'],
-    ],
-    [
-        'slug' => 'pulse-motion',
-        'title' => 'PULSE — motion system',
-        'short_description' => 'Шаблоны и графика для 12 форматов соцсетей',
-        'description' => "Моушн-система для команды, которая выпускает контент каждую неделю: 12 форматов, понятные правила и библиотека анимаций.\n\nСобрали набор шаблонов в After Effects и Premiere, описали типографику, тайминги и звук. Команда собирает новый ролик за пару часов, не теряя характер бренда.",
-        'rating' => 4.9,
-        'project_year' => 2024,
-        'role' => 'Motion designer',
-        'client' => 'PULSE',
-        'tools' => 'Motion design, Templates, Art direction',
-        'is_featured' => 0,
-        'sort_order' => 60,
-        'categories' => ['video'],
-    ],
-    [
-        'slug' => 'gorkiy-med',
-        'title' => 'ГОРЬКИЙ МЁД — AI-клип',
-        'short_description' => 'AI-клип о любви с горьким послевкусием: сцена, дождь, кофейня и финальное объятие.',
-        'description' => "«Горький мёд» — короткий AI-клип о любви, в которой сладость и горечь идут рука об руку. Героиня проходит путь от сцены с ретро-микрофоном через дождливый город и тихую кофейню к финальной встрече в гостиничном коридоре.\n\nВизуальный язык — тёплый янтарный свет, холодный неон улицы, мягкая зернистость и крупные планы. Генеративные кадры собраны в музыкальный монтаж: AI отвечает за фактуру, свет и движение, автор — за ритм, драматургию и цвет.\n\nКлип — пример того, как AI становится частью авторского языка: каждый кадр можно остановить как самостоятельный постер, а история остаётся цельной.",
-        'rating' => 5.0,
-        'project_year' => 2026,
-        'role' => 'AI art director / Motion designer',
-        'client' => 'bydesign',
-        'tools' => 'Generative video, AI art direction, Edit, Color, Sound',
-        'is_featured' => 1,
-        'sort_order' => 5,
-        'categories' => ['video', 'ai-design'],
-        'cover_image' => 'images/covers/2026/12/bfeab29783a1d922469634bbe334cb30.webp',
-        'video_type' => 'file',
-        'video_path' => 'videos/2026/12/4a14515b8f4244424a87c9fc903cb0e1.mp4',
-        'video_poster' => 'images/posters/2026/12/bbb19b10fcda09ff9e076918c11a3551.webp',
-        'video_duration' => 56,
-        'images' => [
-            [
-                'path' => 'images/gallery/2026/12/86cbcc3b6a7845452180c2c28de8c3d8.webp',
-                'alt' => 'Кадр из AI-клипа «Горький мёд»: сцена и ретро-микрофон',
-            ],
-            [
-                'path' => 'images/gallery/2026/12/d87236aacf249d4e353371f1e4d8e7d4.webp',
-                'alt' => 'Кадр из AI-клипа «Горький мёд»: дождливый город',
-            ],
-            [
-                'path' => 'images/gallery/2026/12/3a1ccae628f1ef5e16ac498271ea9eb8.webp',
-                'alt' => 'Кадр из AI-клипа «Горький мёд»: кофейня у окна',
-            ],
-            [
-                'path' => 'images/gallery/2026/12/61358b7fc19dbe7eda000822b592e55c.webp',
-                'alt' => 'Кадр из AI-клипа «Горький мёд»: порог гостиничного номера',
-            ],
-            [
-                'path' => 'images/gallery/2026/12/6d42f2d741714e83adf0cb0bc3324c8c.webp',
-                'alt' => 'Кадр из AI-клипа «Горький мёд»: объятие в отеле',
-            ],
-        ],
-    ],
-];
+$works = require __DIR__ . '/../database/seed/works.php';
 
 try {
     $mediaRoot = realpath(__DIR__ . '/../database/seed/media');
@@ -196,8 +70,6 @@ try {
     foreach ($pdo->query('SELECT id, slug FROM categories')->fetchAll() as $row) {
         $categoryIds[(string) $row['slug']] = (int) $row['id'];
     }
-
-    $worksCount = (int) $pdo->query('SELECT COUNT(*) FROM works')->fetchColumn();
 
     $workStatement = $pdo->prepare(
         'INSERT INTO works
@@ -268,77 +140,98 @@ try {
         return $workId;
     };
 
-    if ($worksCount === 0) {
-        foreach ($works as $work) {
+    $seededWorks = 0;
+    $addedImages = 0;
+
+    foreach ($works as $work) {
+        $existing = $pdo->prepare('SELECT id FROM works WHERE slug = :slug LIMIT 1');
+        $existing->execute(['slug' => $work['slug']]);
+        $workId = $existing->fetchColumn();
+
+        if ($workId === false) {
             $seedWork($work);
+            $seededWorks++;
+            continue;
         }
 
-        fwrite(STDOUT, sprintf("Seeded %d works.\n", count($works)));
-    } else {
-        fwrite(STDOUT, "Works already exist, demo seed skipped.\n");
+        $workId = (int) $workId;
+        $existingImages = $pdo->prepare('SELECT path FROM work_images WHERE work_id = :work_id');
+        $existingImages->execute(['work_id' => $workId]);
+        $existingPaths = array_flip($existingImages->fetchAll(PDO::FETCH_COLUMN));
+        $missingImages = 0;
+
+        foreach ($work['images'] ?? [] as $imageIndex => $image) {
+            if (isset($existingPaths[$image['path']])) {
+                continue;
+            }
+
+            $imageStatement->execute([
+                'work_id' => $workId,
+                'path' => $image['path'],
+                'alt' => $image['alt'],
+                'sort_order' => ($imageIndex + 1) * 10,
+            ]);
+            $missingImages++;
+        }
+
+        if ($missingImages > 0) {
+            $addedImages += $missingImages;
+            $canonicalPaths = array_column($work['images'] ?? [], 'path');
+            $currentImages = $pdo->prepare('SELECT path FROM work_images WHERE work_id = :work_id');
+            $currentImages->execute(['work_id' => $workId]);
+            $currentPaths = $currentImages->fetchAll(PDO::FETCH_COLUMN);
+            $sortedCurrentPaths = $currentPaths;
+            $sortedCanonicalPaths = $canonicalPaths;
+            sort($sortedCurrentPaths);
+            sort($sortedCanonicalPaths);
+
+            if ($sortedCurrentPaths === $sortedCanonicalPaths) {
+                foreach ($canonicalPaths as $imageIndex => $path) {
+                    $imageOrderStatement->execute([
+                        'work_id' => $workId,
+                        'path' => $path,
+                        'sort_order' => ($imageIndex + 1) * 10,
+                    ]);
+                }
+            }
+        }
     }
 
-    $exampleWork = null;
+    if ($seededWorks > 0) {
+        fwrite(STDOUT, sprintf("Seeded %d missing works.\n", $seededWorks));
+    }
+
+    if ($addedImages > 0) {
+        fwrite(STDOUT, sprintf("Added %d missing gallery images.\n", $addedImages));
+    }
+
+    // Bitter Honey was rebranded after the first seed; refresh its editable fields
+    // when an older deployment is seeded again.
+    $bitterWork = null;
 
     foreach ($works as $work) {
         if ($work['slug'] === 'gorkiy-med') {
-            $exampleWork = $work;
+            $bitterWork = $work;
             break;
         }
     }
 
-    if ($exampleWork !== null) {
-        $existingExample = $pdo->prepare('SELECT id FROM works WHERE slug = :slug LIMIT 1');
-        $existingExample->execute(['slug' => $exampleWork['slug']]);
-        $exampleId = $existingExample->fetchColumn();
-
-        if ($exampleId === false) {
-            $seedWork($exampleWork);
-            fwrite(STDOUT, "Seeded gorkiy-med example.\n");
-        } else {
-            $exampleId = (int) $exampleId;
-            $existingImages = $pdo->prepare('SELECT path FROM work_images WHERE work_id = :work_id');
-            $existingImages->execute(['work_id' => $exampleId]);
-            $existingPaths = array_flip($existingImages->fetchAll(PDO::FETCH_COLUMN));
-            $missingImages = 0;
-
-            foreach ($exampleWork['images'] ?? [] as $imageIndex => $image) {
-                if (isset($existingPaths[$image['path']])) {
-                    continue;
-                }
-
-                $imageStatement->execute([
-                    'work_id' => $exampleId,
-                    'path' => $image['path'],
-                    'alt' => $image['alt'],
-                    'sort_order' => ($imageIndex + 1) * 10,
-                ]);
-                $missingImages++;
-            }
-
-            if ($missingImages > 0) {
-                $canonicalPaths = array_column($exampleWork['images'] ?? [], 'path');
-                $currentImages = $pdo->prepare('SELECT path FROM work_images WHERE work_id = :work_id');
-                $currentImages->execute(['work_id' => $exampleId]);
-                $currentPaths = $currentImages->fetchAll(PDO::FETCH_COLUMN);
-                $sortedCurrentPaths = $currentPaths;
-                $sortedCanonicalPaths = $canonicalPaths;
-                sort($sortedCurrentPaths);
-                sort($sortedCanonicalPaths);
-
-                if ($sortedCurrentPaths === $sortedCanonicalPaths) {
-                    foreach ($canonicalPaths as $imageIndex => $path) {
-                        $imageOrderStatement->execute([
-                            'work_id' => $exampleId,
-                            'path' => $path,
-                            'sort_order' => ($imageIndex + 1) * 10,
-                        ]);
-                    }
-                }
-
-                fwrite(STDOUT, sprintf("Added %d missing gorkiy-med gallery images.\n", $missingImages));
-            }
-        }
+    if ($bitterWork !== null) {
+        $pdo->prepare(
+            'UPDATE works
+             SET title = :title, short_description = :short_description, description = :description,
+                 role = :role, tools = :tools, cover_image = :cover_image, video_poster = :video_poster
+             WHERE slug = :slug'
+        )->execute([
+            'slug' => $bitterWork['slug'],
+            'title' => $bitterWork['title'],
+            'short_description' => $bitterWork['short_description'],
+            'description' => $bitterWork['description'],
+            'role' => $bitterWork['role'],
+            'tools' => $bitterWork['tools'],
+            'cover_image' => $bitterWork['cover_image'] ?? null,
+            'video_poster' => $bitterWork['video_poster'] ?? null,
+        ]);
     }
 
     $profileCount = (int) $pdo->query('SELECT COUNT(*) FROM profile')->fetchColumn();
