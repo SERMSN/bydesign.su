@@ -11,7 +11,14 @@ $categories = [
     ['video', 'Видео', 30],
 ];
 
-$works = require __DIR__ . '/../database/seed/works.php';
+$worksFile = __DIR__ . '/../database/seed/works.php';
+$works = [];
+
+if (is_file($worksFile)) {
+    $works = require $worksFile;
+} else {
+    fwrite(STDOUT, "Seed works data not found; seeding base data only.\n");
+}
 
 try {
     $mediaRoot = realpath(__DIR__ . '/../database/seed/media');

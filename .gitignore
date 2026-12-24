@@ -10,6 +10,9 @@
 !/storage/media/.gitkeep
 !/storage/media/videos/
 !/storage/media/videos/.gitkeep
+
+# Seed work data is kept only on the server for manual seeding.
+/database/seed/
 .DS_Store
 /.idea
 /.vscode

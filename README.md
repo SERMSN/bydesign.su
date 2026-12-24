@@ -7,7 +7,8 @@
 
 Готово:
 
-- Docker Compose: Nginx + PHP-FPM + MySQL 8.4, healthcheck, автозапуск миграций и seed.
+- Docker Compose: Nginx + PHP-FPM + MySQL 8.4, healthcheck, автозапуск миграций
+  (seed — по `APP_SEED`).
 - Slim 4, Twig 3, PDO без ORM.
 - Схема БД: работы, категории many-to-many, изображения, профиль, админ.
 - Публичная главная: hero, бегущая строка, фильтр категорий, сетка работ,
@@ -25,10 +26,8 @@
   с мультикатегориями, загрузка обложки и галереи (GD → WebP), MP4-загрузка
   или URL, FFmpeg faststart/постер/длительность, управление категориями и профилем.
 - **Медиа:** `storage/media` (named volume), отдача через Nginx `/media/`.
-- **Пример контента:** 15 работ, включая 5 видео-артов (Bitter Honey, Cookie Recipe,
-  Миссия Марс, Романтическая история, Вязаный городок) и 4 дизайн-кейса
-  (кондитерская, Soft Drime, фитнес-клуб, лендинг на Tilda для Telegram-бота).
-  Медиа работ лежит в `database/seed/media` и переносится при развёртывании.
+- **Seed-контент:** работы и их медиа больше не хранятся в репозитории. `bin/seed.php`
+  оставлен для ручного запуска на сервере; деплой его не запускает.
 - Тёмная/светлая тема: системная по умолчанию, выбор сохраняется в `localStorage`.
 - Самохостинг Manrope + Inter, без Google Fonts в рантайме.
 - Адаптив, мобильное меню, focus-visible, skip-link, `prefers-reduced-motion`.
@@ -43,7 +42,8 @@
 ```bash
 cp .env.example .env
 # обязательно поменяйте пароли и ADMIN_PASSWORD
-# для локального демо-контента установите APP_SEED=true
+# APP_SEED=true запускает seed (категории, профиль, админ; работы — только если
+# на сервере есть database/seed/works.php)
 docker compose up -d --build
 ```
 
@@ -65,12 +65,10 @@ mkdir -p "$DOCKER_CONFIG"
 ```
 
 Миграции применяются автоматически при старте `app`: entrypoint ждёт MySQL и запускает
-`migrate`. Демо-данные (15 работ и 3 категории) засеваются
-только при `APP_SEED=true`; в `.env.example` он выключен, чтобы случайно не залить демо
-в production. Медиа работ лежит в `database/seed/media` и при seed копируется в
-`storage/media`. Повторный seed не перезаписывает существующие работы, но досоздаёт
-недостающие работы и изображения; для обновлённой работы `gorkiy-med` он дополнительно
-актуализирует название, описание, роль, инструменты, обложку и постер.
+`migrate`. При `APP_SEED=true` выполняется seed категорий, профиля и админа. Seed-контент
+работ и его медиа в репозитории не хранится. Повторный seed на сервере, где есть
+`database/seed/works.php`, досоздаёт недостающие работы и изображения, а для работы
+`gorkiy-med` обновляет описание, обложку и постер.
 
 ## Проверка нативного Ubuntu-хоста
 
@@ -110,11 +108,11 @@ Workflow: [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 - собирает production-`vendor` через `composer install --no-dev` на PHP 8.4;
 - проверяет синтаксис PHP;
 - синхронизирует проект в `/var/www/bydesign.su/` через `rsync --delete`;
-- сохраняет на сервере `.env`, `storage/` и `.well-known/` — они исключены из синхронизации;
+- сохраняет на сервере `.env`, `storage/`, `database/seed/` и `.well-known/` — они исключены
+  из синхронизации;
 - запускает `php bin/migrate.php`;
-- запускает `php bin/seed.php`: на пустой БД создаёт стартовый демо-набор, на существующей
-  не перезаписывает работы, но досоздаёт недостающие работы и изображения, а для Bitter
-  Honey обновляет описание и обложку;
+- не запускает `php bin/seed.php`: seed остаётся ручным, его можно выполнить на сервере
+  после деплоя;
 - выставляет владельца `www-data` и права на `storage`, очищает Twig-кэш;
 - перезагружает PHP-FPM, если у SSH-пользователя есть root или sudo без пароля.
 
@@ -126,10 +124,10 @@ Workflow: [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 - MySQL с базой и пользователем из `.env`;
 - каталог `storage/media` с пользовательскими медиа, если их нужно сохранить.
 
-Workflow не копирует `.env` и не перезаписывает пользовательские файлы в `storage/media`.
-Базу данных он мигрирует и запускает идемпотентный seed демо-контента, но не заливает
-дамп текущей БД. Для проверки сервера перед первым запуском используй
-`deploy/check-host.sh`.
+Workflow не копирует `.env`, не перезаписывает пользовательские файлы в `storage/media`
+и сохраняет серверный `database/seed/` для ручного seed. Базу данных он мигрирует, но не
+запускает seed и не заливает дамп текущей БД. Для проверки сервера перед первым запуском
+используй `deploy/check-host.sh`.
 
 ## Разработка
 
@@ -157,7 +155,7 @@ make dev         # dev-override с bind mount
 make logs        # логи app + nginx
 make shell       # shell внутри app
 make migrate     # применить миграции
-make seed        # добить демо-данные
+make seed        # запустить seed вручную
 make fresh       # удалить БД и media, поднять заново (разрушительно)
 make lint        # php -l по проекту
 ```
@@ -227,7 +225,6 @@ app/                 Controllers, Repositories, Support
 bootstrap/app.php    сборка Slim, Twig, ленивое подключение к БД, error handler
 config/settings.php  настройки из env
 database/migrations/ SQL-миграции
-database/seed/       медиа примеров для seed
 bin/                 migrate, seed, wait-for-db, create-admin
 public/              docroot, assets, index.php, favicon
 resources/views/     Twig-шаблоны
@@ -243,7 +240,7 @@ storage/             cache, logs, uploads, media (named volume)
 | `APP_ENV`, `APP_DEBUG` | окружение и вывод ошибок |
 | `APP_URL` | канонический URL |
 | `APP_PORT` | внешний порт Nginx |
-| `APP_SEED` | запускать seed при старте (`true` — для локального демо) |
+| `APP_SEED` | запускать seed при старте (базовые сущности + серверный seed-контент, если он есть) |
 | `DB_*` | доступ к MySQL |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | первый админ (создаётся seed) |
 

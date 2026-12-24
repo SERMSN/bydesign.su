@@ -110,6 +110,7 @@ jobs:
             --exclude='/.github/' \
             --exclude='/.env' \
             --exclude='/storage/' \
+            --exclude='/database/seed/' \
             --exclude='/.well-known/' \
             --exclude='/public/.well-known/' \
             --exclude='/.design/' \
@@ -163,7 +164,6 @@ jobs:
 
           if [ "$CAN_PRIVILEGED" -eq 1 ]; then
             $SUDO "$PHP_BIN" bin/migrate.php
-            $SUDO "$PHP_BIN" bin/seed.php
             $SUDO mkdir -p storage/cache/twig
             $SUDO chown -R www-data:www-data storage
             $SUDO chmod -R 775 storage
@@ -178,7 +178,6 @@ jobs:
           else
             echo "WARN: нет root/sudo — права storage и Twig cache не обновлены" >&2
             "$PHP_BIN" bin/migrate.php
-            "$PHP_BIN" bin/seed.php
             mkdir -p storage/cache/twig 2>/dev/null || true
             find storage/cache/twig -mindepth 1 -delete 2>/dev/null || true
           fi
