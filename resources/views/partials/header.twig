@@ -1,0 +1,32 @@
+<header class="site-header">
+    <div class="container site-header__inner">
+        <a class="logo" href="/" aria-label="bydesign — на главную">
+            <span class="logo__by">by</span><span class="logo__dot" aria-hidden="true"></span><span class="logo__design">design</span>
+        </a>
+
+        <nav class="site-nav" id="site-nav" aria-label="Основная навигация">
+            <a href="/#works">Работы</a>
+            <a href="/#about">Обо мне</a>
+            <a href="/#services">Услуги</a>
+            <a href="/#contact">Контакты</a>
+        </nav>
+
+        <div class="site-header__actions">
+            <button class="theme-toggle" type="button" data-theme-toggle aria-label="Включить светлую тему" aria-pressed="false">
+                <span class="theme-toggle__icon theme-toggle__sun" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>
+                </span>
+                <span class="theme-toggle__knob" aria-hidden="true"></span>
+                <span class="theme-toggle__icon theme-toggle__moon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg>
+                </span>
+            </button>
+
+            <a class="btn btn--primary site-header__cta" href="mailto:{{ profile.email|default('hello@bydesign.local') }}">Обсудить проект</a>
+
+            <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Открыть меню">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </div>
+</header>

@@ -1,0 +1,82 @@
+{% extends 'layout.twig' %}
+
+{% block content %}
+<article class="work-page container">
+    <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        <a href="/#works">Работы</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ work.title }}</span>
+    </nav>
+
+    <header class="work-page__header">
+        <div class="work-page__chips">
+            {% for category in work.categories %}
+                <span class="chip chip--static">{{ category.name }}</span>
+            {% endfor %}
+            <span class="rating-badge rating-badge--static">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2z"/></svg>
+                {{ work.rating_formatted }} <span class="sr-only">из 5</span>
+            </span>
+        </div>
+        <h1>{{ work.title }}</h1>
+        <p class="work-page__lead">{{ work.short_description }}</p>
+    </header>
+
+    <div class="work-page__cover">
+        {% if work.cover_image %}
+            <img src="{{ media(work.cover_image) }}" alt="{{ work.title }}" width="1400" height="900">
+        {% else %}
+            <div class="cover-placeholder cover-placeholder--{{ work.cover_theme }} cover-placeholder--large">
+                <span class="cover-placeholder__monogram" aria-hidden="true">{{ work.title|slice(0, 1) }}</span>
+                <span class="cover-placeholder__ornament" aria-hidden="true"></span>
+                <span class="cover-placeholder__title">{{ work.client|default(work.categories[0].name|default('Проект')) }} / {{ work.project_year }}</span>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="work-page__layout">
+        <div class="work-page__content">
+            {% for paragraph in work.paragraphs %}
+                <p>{{ paragraph }}</p>
+            {% endfor %}
+
+            {% if work.video_type != 'none' %}
+                <div class="work-video">
+                    <video controls playsinline preload="metadata" {% if work.video_poster %}poster="{{ media(work.video_poster) }}"{% endif %}>
+                        {% if work.video_type == 'url' and work.video_url %}
+                            <source src="{{ work.video_url }}" type="video/mp4">
+                        {% elseif work.video_type == 'file' and work.video_path %}
+                            <source src="{{ media(work.video_path) }}" type="video/mp4">
+                        {% endif %}
+                        Ваш браузер не поддерживает видео.
+                    </video>
+                </div>
+            {% endif %}
+
+            {% if work.images is not empty %}
+                <div class="work-gallery">
+                    {% for image in work.images %}
+                        <figure>
+                            <img src="{{ media(image.path) }}" alt="{{ image.alt|default(work.title) }}" loading="lazy">
+                        </figure>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <aside class="work-page__aside">
+            <div class="meta-card">
+                {% if work.role %}<div><b>Роль</b><span>{{ work.role }}</span></div>{% endif %}
+                {% if work.client %}<div><b>Клиент</b><span>{{ work.client }}</span></div>{% endif %}
+                {% if work.project_year %}<div><b>Год</b><span>{{ work.project_year }}</span></div>{% endif %}
+                {% if work.tools is not empty %}
+                    <div><b>Инструменты</b><span>{{ work.tools|join(', ') }}</span></div>
+                {% endif %}
+            </div>
+
+            <a class="btn btn--primary btn--full" href="mailto:{{ profile.email|default('hello@bydesign.local') }}">Обсудить похожий проект</a>
+            <a class="text-link" href="/#works">← Все работы</a>
+        </aside>
+    </div>
+</article>
+{% endblock %}

@@ -1,0 +1,35 @@
+<footer class="site-footer">
+    <div class="container">
+        <div class="site-footer__top">
+            <div>
+                <a class="logo logo--footer" href="/" aria-label="bydesign — на главную">
+                    <span class="logo__by">by</span><span class="logo__dot" aria-hidden="true"></span><span class="logo__design">design</span>
+                </a>
+                <p class="site-footer__note">UX/UI · AI-дизайн · Видео</p>
+            </div>
+
+            <nav class="site-footer__nav" aria-label="Навигация в подвале">
+                <a href="/#works">Работы</a>
+                <a href="/#about">Обо мне</a>
+                <a href="/#services">Услуги</a>
+                <a href="/#contact">Контакты</a>
+            </nav>
+
+            <div class="site-footer__contacts">
+                <a href="mailto:{{ profile.email|default('hello@bydesign.local') }}">{{ profile.email|default('hello@bydesign.local') }}</a>
+                {% if profile.telegram|default('') %}
+                    <a href="https://t.me/{{ profile.telegram|replace({'@': ''}) }}" target="_blank" rel="noopener noreferrer">Telegram ↗</a>
+                {% endif %}
+                {% if profile.behance|default('') %}
+                    <a href="{{ profile.behance }}" target="_blank" rel="noopener noreferrer">Behance ↗</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="site-footer__bottom">
+            <span>© {{ current_year }} by.design</span>
+            <span>{{ profile.location|default('Красноярск / удалённо') }}</span>
+            <a class="to-top" href="#main">Наверх <span aria-hidden="true">↑</span></a>
+        </div>
+    </div>
+</footer>

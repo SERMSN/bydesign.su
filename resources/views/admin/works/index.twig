@@ -1,0 +1,93 @@
+{% extends 'admin/layout.twig' %}
+
+{% block subtitle %}
+    <p class="admin-subtitle">{{ stats.total }} {{ plural(stats.total, 'работа', 'работы', 'работ') }} · {{ stats.drafts }} {{ plural(stats.drafts, 'черновик', 'черновика', 'черновиков') }} · {{ stats.images }} медиа</p>
+{% endblock %}
+
+{% block actions %}
+    <form class="search-form" method="get" action="/admin/works" role="search">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+        <input type="search" name="q" value="{{ search }}" placeholder="Поиск по работам" aria-label="Поиск по работам">
+    </form>
+    <a class="btn btn--primary" href="/admin/works/create">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+        Новая работа
+    </a>
+{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="card__head">
+        <div><b>Все работы</b><span>{{ works|length }}{% if search %} по запросу «{{ search }}»{% endif %}</span></div>
+        {% if search %}<a class="card__link" href="/admin/works">Сбросить →</a>{% endif %}
+    </div>
+
+    {% if works is not empty %}
+        <div class="table-wrap">
+            <table class="admin-table admin-table--works">
+                <thead>
+                    <tr>
+                        <th>Работа</th>
+                        <th>Категории</th>
+                        <th>Рейтинг</th>
+                        <th>Медиа</th>
+                        <th>Статус</th>
+                        <th>Обновлено</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for work in works %}
+                        <tr>
+                            <td>
+                                <div class="work-cell">
+                                    <span class="work-thumb">
+                                        {% if work.cover_image %}
+                                            <img src="{{ media(work.cover_image) }}" alt="">
+                                        {% else %}
+                                            {{ work.title|slice(0, 1) }}
+                                        {% endif %}
+                                    </span>
+                                    <span>
+                                        <b>{{ work.title }}</b>
+                                        <span class="mono">/{{ work.slug }}</span>
+                                        {% if work.is_featured %}<span class="badge badge--cream">избранное</span>{% endif %}
+                                    </span>
+                                </div>
+                            </td>
+                            <td><span class="muted">{{ work.category_names|default('—') }}</span></td>
+                            <td><span class="rating">★ {{ work.rating }}</span></td>
+                            <td><span class="muted">{{ work.images_count }} фото</span></td>
+                            <td><span class="status status--{{ work.status }}">{{ work.status == 'published' ? 'Опубликовано' : 'Черновик' }}</span></td>
+                            <td><span class="muted mono">{{ work.updated_at|date('d.m.Y') }}</span></td>
+                            <td class="table-actions">
+                                <a class="icon-btn" href="/admin/works/{{ work.id }}/edit" aria-label="Редактировать {{ work.title }}">
+                                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m11 2 3 3-8.5 8.5H2.5V10Z"/></svg>
+                                </a>
+                                <button class="icon-btn icon-btn--danger" type="submit" form="delete-work-{{ work.id }}" data-confirm="Удалить работу «{{ work.title }}»?" aria-label="Удалить {{ work.title }}">
+                                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 5h10M6 5V3h4v2M5 5l.7 9h4.6L11 5"/></svg>
+                                </button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="admin-empty">
+            <p>{% if search %}Ничего не найдено. Попробуйте другой запрос.{% else %}Работ пока нет. Создайте первый кейс.{% endif %}</p>
+            {% if search %}
+                <a class="btn btn--ghost" href="/admin/works">Сбросить поиск</a>
+            {% else %}
+                <a class="btn btn--primary" href="/admin/works/create">Добавить работу</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+
+{% for work in works %}
+    <form id="delete-work-{{ work.id }}" method="post" action="/admin/works/{{ work.id }}/delete" hidden>
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    </form>
+{% endfor %}
+{% endblock %}

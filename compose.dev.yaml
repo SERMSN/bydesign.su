@@ -1,0 +1,11 @@
+# Development overrides:
+# docker compose -f compose.yaml -f compose.dev.yaml up -d
+#
+# The code is mounted from the host. Run `composer install` on the host (or
+# `docker run --rm -u $(id -u):$(id -g) -v "$PWD":/app -w /app composer:2 install`)
+# if `vendor/` is missing.
+
+services:
+  app:
+    volumes:
+      - .:/var/www/html

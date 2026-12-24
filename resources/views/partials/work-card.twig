@@ -1,0 +1,34 @@
+{% set work_is_visible = active_category is null or active_category in work.category_slugs %}
+<article class="work-card"{% if not work_is_visible %} hidden{% endif %} data-work="{{ work.slug }}" data-categories="{{ work.category_slugs|join(' ') }}" data-reveal style="--reveal-delay: {{ index * 70 }}ms">
+    <a class="work-card__link" href="/work/{{ work.slug }}" aria-label="{{ work.title }} — смотреть кейс" aria-haspopup="dialog">
+        <div class="work-card__cover">
+            {% if work.cover_image %}
+                <img src="{{ media(work.cover_image) }}" alt="{{ work.title }}" loading="lazy" width="800" height="500">
+            {% else %}
+                <div class="cover-placeholder cover-placeholder--{{ work.cover_theme }}">
+                    <span class="cover-placeholder__monogram" aria-hidden="true">{{ work.title|slice(0, 1) }}</span>
+                    <span class="cover-placeholder__ornament" aria-hidden="true"></span>
+                    <span class="cover-placeholder__title">{{ work.client|default(work.categories[0].name|default('Проект')) }} / {{ work.project_year }}</span>
+                </div>
+            {% endif %}
+
+            <span class="chip">{{ work.categories[0].name|default('Проект') }}{% if work.categories|length > 1 %} <b>+{{ work.categories|length - 1 }}</b>{% endif %}</span>
+            <span class="rating-badge">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2z"/></svg>
+                <span>{{ work.rating_formatted }}</span>
+                <span class="sr-only">из 5</span>
+            </span>
+        </div>
+
+        <div class="work-card__body">
+            <div class="work-card__heading">
+                <h3>{{ work.title }}</h3>
+                <span class="work-card__year">{{ work.project_year }}</span>
+            </div>
+            <p>{{ work.short_description }}</p>
+            <span class="work-card__cta">Смотреть кейс
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg>
+            </span>
+        </div>
+    </a>
+</article>

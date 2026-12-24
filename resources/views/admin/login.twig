@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Вход в админку — bydesign</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+</head>
+<body class="admin admin--login">
+<main class="login-wrap">
+    <div class="login-card">
+        <a class="admin-logo admin-logo--dark" href="/">
+            <span class="admin-logo__by">by</span><span class="admin-logo__dot" aria-hidden="true"></span><span class="admin-logo__design">design</span>
+        </a>
+
+        <div class="login-head">
+            <p class="admin-eyebrow">Админка</p>
+            <h1>Вход в студию</h1>
+            <p>Управление работами, категориями и профилем.</p>
+        </div>
+
+        {% for message in flash %}
+            <div class="flash flash--{{ message.type }}" role="status">{{ message.message }}</div>
+        {% endfor %}
+
+        <form method="post" action="/admin/login" class="login-form">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <label class="field">
+                <span>Email</span>
+                <input type="email" name="email" autocomplete="username" required autofocus>
+            </label>
+
+            <label class="field">
+                <span>Пароль</span>
+                <input type="password" name="password" autocomplete="current-password" required>
+            </label>
+
+            <button class="btn btn--primary btn--full" type="submit">Войти</button>
+        </form>
+
+        <div class="login-foot">
+            <a href="/">← Вернуться на сайт</a>
+            <span>Доступ только для администратора</span>
+        </div>
+    </div>
+</main>
+</body>
+</html>

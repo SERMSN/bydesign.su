@@ -1,0 +1,124 @@
+{% extends 'admin/layout.twig' %}
+
+{% block subtitle %}
+    <p class="admin-subtitle">{{ stats.total }} {{ plural(stats.total, 'работа', 'работы', 'работ') }} · {{ stats.published }} опубликовано · {{ stats.drafts }} {{ plural(stats.drafts, 'черновик', 'черновика', 'черновиков') }}</p>
+{% endblock %}
+
+{% block actions %}
+    <a class="btn btn--ghost" href="/admin/categories">Категории</a>
+    <a class="btn btn--primary" href="/admin/works/create">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+        Новая работа
+    </a>
+{% endblock %}
+
+{% block content %}
+<div class="stats">
+    <div class="stat">
+        <span class="stat__label">Всего работ</span>
+        <span class="stat__value">{{ stats.total }}</span>
+        <span class="stat__hint">{{ stats.drafts }} {{ plural(stats.drafts, 'черновик', 'черновика', 'черновиков') }}</span>
+    </div>
+    <div class="stat">
+        <span class="stat__label">Опубликовано</span>
+        <span class="stat__value">{{ stats.published }}</span>
+        <span class="stat__hint">видно на сайте</span>
+    </div>
+    <div class="stat">
+        <span class="stat__label">Категории</span>
+        <span class="stat__value">{{ stats.categories }}</span>
+        <span class="stat__hint">направления</span>
+    </div>
+    <div class="stat">
+        <span class="stat__label">Средний рейтинг</span>
+        <span class="stat__value">{{ stats.rating }}<small>/5</small></span>
+        <span class="stat__hint">{{ stats.images }} медиа</span>
+    </div>
+</div>
+
+<div class="admin-grid admin-grid--dashboard">
+    <section class="card">
+        <div class="card__head">
+            <div><b>Последние работы</b><span>обновления за неделю</span></div>
+            <a class="card__link" href="/admin/works">Все работы →</a>
+        </div>
+
+        {% if recent is not empty %}
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Работа</th>
+                            <th>Категория</th>
+                            <th>Рейтинг</th>
+                            <th>Статус</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for work in recent %}
+                            <tr>
+                                <td>
+                                    <div class="work-cell">
+                                        <span class="work-thumb{% if work.cover_image is defined and work.cover_image %} has-image{% endif %}">
+                                            {% if work.cover_image is defined and work.cover_image %}
+                                                <img src="{{ media(work.cover_image) }}" alt="">
+                                            {% else %}
+                                                {{ work.title|slice(0, 1) }}
+                                            {% endif %}
+                                        </span>
+                                        <span>
+                                            <b>{{ work.title }}</b>
+                                            <span class="mono">{{ work.slug }}</span>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td><span class="muted">{{ work.category_names|default('—') }}</span></td>
+                                <td><span class="rating">{{ work.rating }}</span></td>
+                                <td>
+                                    <span class="status status--{{ work.status }}">{{ work.status == 'published' ? 'Опубликовано' : 'Черновик' }}</span>
+                                </td>
+                                <td class="table-actions">
+                                    <a class="icon-btn" href="/admin/works/{{ work.id }}/edit" aria-label="Редактировать {{ work.title }}">
+                                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m11 2 3 3-8.5 8.5H2.5V10Z"/></svg>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="admin-empty">
+                <p>Работ пока нет. Добавьте первый кейс.</p>
+                <a class="btn btn--primary" href="/admin/works/create">Добавить работу</a>
+            </div>
+        {% endif %}
+    </section>
+
+    <div class="admin-stack">
+        <section class="card">
+            <div class="card__head"><div><b>Категории</b><span>{{ categories|length }}</span></div><a class="card__link" href="/admin/categories">Управлять →</a></div>
+            <div class="list">
+                {% for category in categories %}
+                    <div class="list-row">
+                        <span class="dot" style="background: {{ loop.index == 1 ? '#1A1714' : (loop.index == 2 ? '#B8371C' : '#D8A23A') }}"></span>
+                        <b>{{ category.name }}</b>
+                        <span class="muted">{{ category.works_count }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card__head"><div><b>Быстрые действия</b></div></div>
+            <div class="quick">
+                <a href="/admin/works/create">Добавить работу <span>→</span></a>
+                <a href="/admin/categories">Создать категорию <span>→</span></a>
+                <a href="/admin/profile">Обновить профиль <span>→</span></a>
+                <a href="/" target="_blank" rel="noopener noreferrer">Открыть сайт <span>↗</span></a>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

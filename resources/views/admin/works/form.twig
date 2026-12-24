@@ -1,0 +1,242 @@
+{% extends 'admin/layout.twig' %}
+
+{% block subtitle %}
+    <p class="admin-subtitle">{{ is_edit ? 'Обновите содержимое и медиа кейса' : 'Заполните карточку новой работы' }}</p>
+{% endblock %}
+
+{% block actions %}
+    <a class="btn btn--ghost" href="/admin/works">← К работам</a>
+    {% if is_edit and work.status == 'published' %}
+        <a class="btn btn--ghost" href="/work/{{ work.slug }}" target="_blank" rel="noopener noreferrer">Открыть на сайте ↗</a>
+    {% endif %}
+    {% if is_edit %}
+        <button class="btn btn--danger" type="submit" form="delete-work-form" data-confirm="Удалить работу «{{ work.title }}»? Это действие необратимо.">Удалить</button>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+{% if errors is not empty %}
+    <div class="flash flash--error" role="alert">
+        <b>Проверьте форму:</b>
+        <ul>
+            {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+<form id="work-form" class="editor" method="post" action="{{ is_edit ? '/admin/works/' ~ work.id : '/admin/works' }}" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+    <div class="editor__main">
+        <section class="card">
+            <div class="card__head"><div><b>Основное</b><span>заголовок и описание</span></div></div>
+            <div class="form-body">
+                <div class="field-grid">
+                    <label class="field field--span">
+                        <span>Название <em>*</em></span>
+                        <input type="text" name="title" value="{{ work.title }}" maxlength="200" required>
+                    </label>
+                    <label class="field field--span">
+                        <span>Slug</span>
+                        <input type="text" name="slug" value="{{ work.slug }}" maxlength="160" placeholder="сгенерируется из названия">
+                        <small>Оставьте пустым — сгенерируется автоматически из названия.</small>
+                    </label>
+                    <label class="field field--span">
+                        <span>Краткое описание <em>*</em></span>
+                        <textarea name="short_description" rows="2" maxlength="255" required>{{ work.short_description }}</textarea>
+                        <small>Одна строка для карточки в сетке. До 255 символов.</small>
+                    </label>
+                    <label class="field field--span">
+                        <span>Полное описание <em>*</em></span>
+                        <textarea name="description" rows="11" required>{{ work.description }}</textarea>
+                        <small>Абзацы разделяйте пустой строкой.</small>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card__head"><div><b>Категории</b><span>можно выбрать несколько</span></div></div>
+            <div class="form-body">
+                <div class="check-grid">
+                    {% for category in categories %}
+                        <label class="check">
+                            <input type="checkbox" name="category_ids[]" value="{{ category.id }}" {% if category.id in work.category_ids %}checked{% endif %}>
+                            <span>{{ category.name }} <small>{{ category.works_count }}</small></span>
+                        </label>
+                    {% endfor %}
+                </div>
+                {% if categories is empty %}
+                    <p class="field-help">Сначала <a class="text-link" href="/admin/categories">создайте категорию</a>.</p>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card__head"><div><b>Обложка</b><span>карточка в сетке</span></div></div>
+            <div class="form-body">
+                {% if work.cover_image %}
+                    <div class="upload-current">
+                        <img src="{{ media(work.cover_image) }}" alt="Текущая обложка">
+                        <label class="check check--danger">
+                            <input type="checkbox" name="remove_cover" value="1">
+                            <span>Удалить обложку</span>
+                        </label>
+                    </div>
+                {% endif %}
+                <label class="field">
+                    <span>{{ work.cover_image ? 'Заменить обложку' : 'Загрузить обложку' }}</span>
+                    <input type="file" name="cover" accept="image/jpeg,image/png,image/webp">
+                    <small>JPEG, PNG или WebP, до 8 МБ. Автоматически переводится в WebP.</small>
+                </label>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card__head"><div><b>Галерея</b><span>{{ work.images|length }} изображений</span></div></div>
+            <div class="form-body">
+                {% if work.images is not empty %}
+                    <div class="gallery-admin">
+                        {% for image in work.images %}
+                            <figure class="gallery-admin__item">
+                                <img src="{{ media(image.path) }}" alt="{{ image.alt }}">
+                                <button class="gallery-admin__remove" type="submit" form="delete-image-{{ image.id }}" data-confirm="Удалить изображение?" aria-label="Удалить изображение">×</button>
+                            </figure>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <label class="field">
+                    <span>Добавить изображения</span>
+                    <input type="file" name="gallery[]" accept="image/jpeg,image/png,image/webp" multiple>
+                    <small>Можно выбрать несколько. Порядок — по загрузке.</small>
+                </label>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card__head"><div><b>Видео</b><span>MP4 или внешний URL</span></div></div>
+            <div class="form-body">
+                <label class="field">
+                    <span>Источник</span>
+                    <select name="video_type" data-video-type>
+                        <option value="none" {% if work.video_type == 'none' %}selected{% endif %}>Без видео</option>
+                        <option value="file" {% if work.video_type == 'file' %}selected{% endif %}>Загрузить MP4 на сервер</option>
+                        <option value="url" {% if work.video_type == 'url' %}selected{% endif %}>Ссылка на MP4 в интернете</option>
+                    </select>
+                </label>
+
+                <div data-video-field="file">
+                    {% if work.video_type == 'file' and work.video_path %}
+                        <div class="media-current">
+                            <video src="{{ media(work.video_path) }}" controls preload="metadata" {% if work.video_poster %}poster="{{ media(work.video_poster) }}"{% endif %}></video>
+                            {% if work.video_duration %}<span class="badge">{{ work.video_duration }} сек</span>{% endif %}
+                        </div>
+                    {% endif %}
+                    <label class="field">
+                        <span>{{ work.video_path ? 'Заменить MP4' : 'Загрузить MP4' }}</span>
+                        <input type="file" name="video" accept="video/mp4">
+                        <small>MP4 (H.264/AAC), до 512 МБ. FFmpeg сделает faststart и постер.</small>
+                    </label>
+                </div>
+
+                <div data-video-field="url">
+                    <label class="field">
+                        <span>URL на MP4</span>
+                        <input type="url" name="video_url" value="{{ work.video_url }}" placeholder="https://example.com/video.mp4">
+                        <small>Прямая ссылка на MP4. Внешние плееры не поддерживаются.</small>
+                    </label>
+                </div>
+
+                <label class="field">
+                    <span>Постер видео</span>
+                    <input type="file" name="video_poster" accept="image/jpeg,image/png,image/webp">
+                    <small>Если не загрузить, постер будет вырезан из MP4 автоматически.</small>
+                </label>
+
+                {% if work.video_poster %}
+                    <div class="upload-current upload-current--small">
+                        <img src="{{ media(work.video_poster) }}" alt="Текущий постер">
+                        <span class="muted">Текущий постер</span>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+
+    <aside class="editor__aside">
+        <section class="card card--sticky">
+            <div class="card__head"><div><b>Публикация</b></div></div>
+            <div class="form-body">
+                <label class="field">
+                    <span>Статус</span>
+                    <select name="status">
+                        <option value="draft" {% if work.status == 'draft' %}selected{% endif %}>Черновик</option>
+                        <option value="published" {% if work.status == 'published' %}selected{% endif %}>Опубликовано</option>
+                    </select>
+                </label>
+
+                <label class="check">
+                    <input type="hidden" name="is_featured" value="0">
+                    <input type="checkbox" name="is_featured" value="1" {% if work.is_featured %}checked{% endif %}>
+                    <span>Показывать в избранном</span>
+                </label>
+
+                <label class="field">
+                    <span>Порядок</span>
+                    <input type="number" name="sort_order" value="{{ work.sort_order }}" step="1">
+                    <small>Меньше — выше в сетке.</small>
+                </label>
+
+                <button class="btn btn--primary btn--full" type="submit">Сохранить работу</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card__head"><div><b>Оценка</b></div></div>
+            <div class="form-body">
+                <div class="field-grid field-grid--two">
+                    <label class="field">
+                        <span>Рейтинг</span>
+                        <input type="number" name="rating" value="{{ work.rating }}" min="1" max="5" step="0.1" required>
+                    </label>
+                    <label class="field">
+                        <span>Год</span>
+                        <input type="number" name="project_year" value="{{ work.project_year }}" min="2000" max="2100" step="1" required>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card__head"><div><b>Детали</b></div></div>
+            <div class="form-body">
+                <label class="field">
+                    <span>Роль</span>
+                    <input type="text" name="role" value="{{ work.role }}" maxlength="160">
+                </label>
+                <label class="field">
+                    <span>Клиент</span>
+                    <input type="text" name="client" value="{{ work.client }}" maxlength="160">
+                </label>
+                <label class="field">
+                    <span>Инструменты</span>
+                    <input type="text" name="tools" value="{{ work.tools }}" maxlength="255" placeholder="UX research, UI kit, Motion">
+                    <small>Через запятую.</small>
+                </label>
+            </div>
+        </section>
+    </aside>
+</form>
+
+{% for image in work.images %}
+    <form id="delete-image-{{ image.id }}" method="post" action="/admin/works/{{ work.id }}/images/{{ image.id }}/delete" hidden>
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    </form>
+{% endfor %}
+
+{% if is_edit %}
+    <form id="delete-work-form" method="post" action="/admin/works/{{ work.id }}/delete" hidden>
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    </form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'admin/layout.twig' %}
+
+{% block subtitle %}
+    <p class="admin-subtitle">Публичная информация на сайте: имя, био, контакты и аватар</p>
+{% endblock %}
+
+{% block actions %}
+    <a class="btn btn--ghost" href="/" target="_blank" rel="noopener noreferrer">Открыть сайт ↗</a>
+{% endblock %}
+
+{% block content %}
+<form class="editor" method="post" action="/admin/profile" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+    <div class="editor__main">
+        <section class="card">
+            <div class="card__head"><div><b>Профиль</b><span>имя и описание</span></div></div>
+            <div class="form-body">
+                <div class="field-grid field-grid--two">
+                    <label class="field">
+                        <span>Имя <em>*</em></span>
+                        <input type="text" name="name" value="{{ profile.name }}" maxlength="160" required>
+                    </label>
+                    <label class="field">
+                        <span>Роль</span>
+                        <input type="text" name="role" value="{{ profile.role }}" maxlength="200" placeholder="UX/UI · AI · Motion">
+                    </label>
+                </div>
+
+                <label class="field">
+                    <span>Био</span>
+                    <textarea name="bio" rows="6">{{ profile.bio }}</textarea>
+                    <small>Короткий абзац, который показывается на главной.</small>
+                </label>
+
+                <div class="field-grid field-grid--two">
+                    <label class="field">
+                        <span>Email</span>
+                        <input type="email" name="email" value="{{ profile.email }}" maxlength="190">
+                    </label>
+                    <label class="field">
+                        <span>Telegram</span>
+                        <input type="text" name="telegram" value="{{ profile.telegram }}" maxlength="190" placeholder="username">
+                        <small>Без @.</small>
+                    </label>
+                    <label class="field">
+                        <span>Behance</span>
+                        <input type="url" name="behance" value="{{ profile.behance }}" maxlength="255" placeholder="https://behance.net/...">
+                    </label>
+                    <label class="field">
+                        <span>Локация</span>
+                        <input type="text" name="location" value="{{ profile.location }}" maxlength="190">
+                    </label>
+                </div>
+
+                <label class="field">
+                    <span>Статус доступности</span>
+                    <input type="text" name="availability" value="{{ profile.availability }}" maxlength="190" placeholder="Открыта для проектов">
+                </label>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card__head"><div><b>Аватар</b><span>квадратное изображение</span></div></div>
+            <div class="form-body">
+                {% if profile.avatar %}
+                    <div class="upload-current">
+                        <img class="avatar-preview" src="{{ media(profile.avatar) }}" alt="Текущий аватар">
+                        <label class="check check--danger">
+                            <input type="checkbox" name="remove_avatar" value="1">
+                            <span>Удалить аватар</span>
+                        </label>
+                    </div>
+                {% endif %}
+                <label class="field">
+                    <span>{{ profile.avatar ? 'Заменить аватар' : 'Загрузить аватар' }}</span>
+                    <input type="file" name="avatar" accept="image/jpeg,image/png,image/webp">
+                    <small>JPEG, PNG или WebP, до 8 МБ. Обрезается по центру на сайте.</small>
+                </label>
+            </div>
+        </section>
+    </div>
+
+    <aside class="editor__aside">
+        <section class="card card--sticky">
+            <div class="card__head"><div><b>Сохранение</b></div></div>
+            <div class="form-body">
+                <button class="btn btn--primary btn--full" type="submit">Сохранить профиль</button>
+                <p class="field-help">Изменения сразу появятся на публичной части.</p>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card__head"><div><b>Аккаунт</b></div></div>
+            <div class="form-body">
+                <p class="field-help"><b>{{ admin_user.email }}</b><br>Email для входа в админку хранится отдельно от публичного контакта.</p>
+            </div>
+        </section>
+    </aside>
+</form>
+{% endblock %}

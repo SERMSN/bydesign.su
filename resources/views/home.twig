@@ -1,0 +1,150 @@
+{% extends 'layout.twig' %}
+
+{% block content %}
+<section class="hero container">
+    <div class="hero-card">
+        <div class="hero-card__glow" aria-hidden="true"></div>
+        <div class="hero-card__glow hero-card__glow--small" aria-hidden="true"></div>
+        <div class="hero-card__grid" aria-hidden="true"></div>
+        <div class="hero-card__ring hero-card__ring--one" aria-hidden="true"></div>
+        <div class="hero-card__ring hero-card__ring--two" aria-hidden="true"></div>
+        <div class="hero-card__noise" aria-hidden="true"></div>
+
+        <div class="hero-card__top">
+            <span class="status"><i aria-hidden="true"></i>{{ profile.availability|default('Открыта для проектов') }}</span>
+            <span>{{ profile.location|default('Красноярск / удалённо') }}</span>
+        </div>
+
+        <div class="hero-card__content">
+            <p class="eyebrow">UX/UI · AI Design · Motion</p>
+            <h1>Дизайн, который<br><em>двигает.</em></h1>
+            <p class="hero-card__lead">Проектирую интерфейсы, AI-визуал и видео — соединяю смысл, эстетику и движение в один продукт.</p>
+            <div class="hero-card__actions">
+                <a class="btn btn--primary" href="#works">Смотреть работы
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg>
+                </a>
+                <a class="btn btn--ghost" href="mailto:{{ profile.email|default('hello@bydesign.local') }}">Обсудить проект</a>
+            </div>
+        </div>
+
+        <div class="hero-card__bottom">
+            <span>Портфолио / {{ current_year }}</span>
+            <span class="reel">
+                <span class="reel__play" aria-hidden="true">
+                    <svg viewBox="0 0 10 10" fill="currentColor"><path d="M1 .5 9 5 1 9.5Z"/></svg>
+                </span>
+                Showreel {{ current_year }} <b>00:48</b>
+            </span>
+        </div>
+    </div>
+</section>
+
+<div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+        <div class="ticker__group">
+            <b>UX/UI Design</b><span>✦</span><span>AI Art Direction</span><span>✦</span><span>Motion &amp; Video</span><span>✦</span><b>Design Systems</b><span>✦</span><span>Brand Campaigns</span><span>✦</span><span>Product Strategy</span><span>✦</span>
+        </div>
+        <div class="ticker__group">
+            <b>UX/UI Design</b><span>✦</span><span>AI Art Direction</span><span>✦</span><span>Motion &amp; Video</span><span>✦</span><b>Design Systems</b><span>✦</span><span>Brand Campaigns</span><span>✦</span><span>Product Strategy</span><span>✦</span>
+        </div>
+    </div>
+</div>
+
+<section class="section works container" id="works">
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Selected work / 2023—{{ current_year }}</p>
+            <h2>Избранные работы</h2>
+            <p class="works-count" data-filter-status aria-live="polite">Показано {{ visible_count }} из {{ total_works }}</p>
+        </div>
+
+        <div class="filters" role="group" aria-label="Фильтр по категориям" aria-controls="works-grid">
+            <a class="filter{% if active_category is null %} is-active{% endif %}" href="/#works" data-filter="all"{% if active_category is null %} aria-current="page"{% endif %}>Все <span>{{ total_works }}</span></a>
+            {% for category in categories %}
+                <a class="filter{% if active_category == category.slug %} is-active{% endif %}" href="/?category={{ category.slug }}#works" data-filter="{{ category.slug }}"{% if active_category == category.slug %} aria-current="page"{% endif %}>{{ category.name }} <span>{{ category.works_count }}</span></a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="works-grid" id="works-grid" data-works-grid>
+        {% for work in works %}
+            {% include 'partials/work-card.twig' with {'work': work, 'index': loop.index0} %}
+        {% endfor %}
+    </div>
+
+    <div class="empty-state" data-empty-state{% if visible_count > 0 %} hidden{% endif %}>
+        <p class="eyebrow">Пока пусто</p>
+        <h3>В этой категории пока нет работ</h3>
+        <p class="empty-state__text">Выберите другую категорию или посмотрите все проекты.</p>
+        <a class="btn btn--ghost" href="/#works" data-filter-reset>Смотреть все проекты</a>
+    </div>
+</section>
+
+<section class="section about container" id="about">
+    <div class="about__grid">
+        <div class="about__intro">
+            <p class="eyebrow">Обо мне</p>
+            <h2>Собираю смысл, интерфейс и движение в один продукт.</h2>
+            <p class="about__lead">Меня зовут {{ profile.name|default('Alena') }}. Работаю на стыке UX/UI, AI-визуала и видео: от исследования и прототипа до финального кадра.</p>
+            <a class="text-link" href="mailto:{{ profile.email|default('hello@bydesign.local') }}">Обсудить задачу <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <div class="about__details">
+            <p>{{ profile.bio|default('Проектирую цифровые продукты на стыке интерфейсов, AI-визуала и движения.') }}</p>
+            <div class="stats">
+                <div class="stat"><b>6+</b><span>лет в дизайне</span></div>
+                <div class="stat"><b>40+</b><span>проектов</span></div>
+                <div class="stat"><b>3</b><span>направления</span></div>
+            </div>
+            <div class="about__links">
+                {% if profile.behance|default('') %}<a class="text-link" href="{{ profile.behance }}" target="_blank" rel="noopener noreferrer">Behance ↗</a>{% endif %}
+                {% if profile.telegram|default('') %}<a class="text-link" href="https://t.me/{{ profile.telegram|replace({'@': ''}) }}" target="_blank" rel="noopener noreferrer">Telegram ↗</a>{% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section services container" id="services">
+    <div class="section-head section-head--stack">
+        <p class="eyebrow">Что я делаю</p>
+        <h2>Три направления, одна логика</h2>
+    </div>
+
+    <div class="services-grid">
+        <article class="service-card">
+            <span class="service-card__index">01</span>
+            <h3>UX/UI</h3>
+            <p>Исследование, сценарии, прототипы и интерфейсы, которые выдерживают реальные продукты и команды.</p>
+            <span class="service-card__tags">Research · Product design · Design system</span>
+        </article>
+        <article class="service-card">
+            <span class="service-card__index">02</span>
+            <h3>AI-дизайн</h3>
+            <p>AI-визуал и айдентика: от генеративных кампаний до инструментов, где модель встроена в рабочий сценарий.</p>
+            <span class="service-card__tags">Art direction · Generative visuals · Prompt systems</span>
+        </article>
+        <article class="service-card">
+            <span class="service-card__index">03</span>
+            <h3>Видео</h3>
+            <p>Ролики и motion-системы: сценарий, раскадровка, режиссура, монтаж и графика в одном ритме.</p>
+            <span class="service-card__tags">Motion · Direction · Postproduction</span>
+        </article>
+    </div>
+</section>
+
+<section class="section contact container" id="contact">
+    <div class="contact-card">
+        <div>
+            <p class="eyebrow">Есть проект?</p>
+            <h2>Давайте сделаем что-то, что двигает.</h2>
+        </div>
+        <div class="contact-card__actions">
+            <a class="btn btn--primary" href="mailto:{{ profile.email|default('hello@bydesign.local') }}">Написать на email</a>
+            {% if profile.telegram|default('') %}
+                <a class="btn btn--ghost" href="https://t.me/{{ profile.telegram|replace({'@': ''}) }}" target="_blank" rel="noopener noreferrer">Telegram ↗</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% include 'partials/work-modal.twig' %}
+{% endblock %}

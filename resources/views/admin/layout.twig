@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{{ page_title|default('Админка') }} — bydesign</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+</head>
+<body class="admin">
+<a class="skip-link" href="#admin-main">Перейти к содержимому</a>
+
+<div class="admin-shell">
+    <aside class="admin-side">
+        <a class="admin-logo" href="/admin" aria-label="bydesign — админка">
+            <span class="admin-logo__by">by</span><span class="admin-logo__dot" aria-hidden="true"></span><span class="admin-logo__design">design</span>
+        </a>
+
+        <div class="admin-workspace">Студия / управление</div>
+
+        <nav class="admin-nav" aria-label="Админ-навигация">
+            <a href="/admin" class="{% if current_path == '/admin' %}is-active{% endif %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                Дашборд
+            </a>
+            <a href="/admin/works" class="{% if current_path starts with '/admin/works' %}is-active{% endif %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 20V9"/></svg>
+                Работы
+            </a>
+            <a href="/admin/categories" class="{% if current_path starts with '/admin/categories' %}is-active{% endif %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 11h18"/></svg>
+                Категории
+            </a>
+            <a href="/admin/profile" class="{% if current_path starts with '/admin/profile' %}is-active{% endif %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.8-3.5 3.6-5.4 7-5.4s6.2 1.9 7 5.4"/></svg>
+                Профиль
+            </a>
+        </nav>
+
+        <div class="admin-side__foot">
+            <a class="admin-site-link" href="/" target="_blank" rel="noopener noreferrer">Открыть сайт <span aria-hidden="true">↗</span></a>
+
+            <div class="admin-user">
+                <span class="admin-avatar" aria-hidden="true">{{ admin_user.name|default('А')|slice(0, 1) }}</span>
+                <span class="admin-user__copy">
+                    <b>{{ admin_user.name|default('Администратор') }}</b>
+                    <span>{{ admin_user.email|default('') }}</span>
+                </span>
+            </div>
+
+            <form method="post" action="/admin/logout" class="admin-logout">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <button type="submit">Выйти</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="admin-main" id="admin-main">
+        <header class="admin-top">
+            <div>
+                <div class="breadcrumb">Админка / <b>{{ page_title|default('') }}</b></div>
+                <h1>{{ page_title|default('') }}</h1>
+                {% block subtitle %}{% endblock %}
+            </div>
+            <div class="admin-actions">
+                {% block actions %}{% endblock %}
+            </div>
+        </header>
+
+        {% for message in flash %}
+            <div class="flash flash--{{ message.type }}" role="status">{{ message.message }}</div>
+        {% endfor %}
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<script src="{{ asset('js/admin.js') }}" defer></script>
+</body>
+</html>

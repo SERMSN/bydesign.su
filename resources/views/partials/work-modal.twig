@@ -1,0 +1,41 @@
+<dialog
+    class="work-modal"
+    data-work-modal
+    data-contact-email="{{ profile.email|default('hello@bydesign.local') }}"
+    aria-labelledby="work-modal-title"
+    aria-modal="true"
+>
+    <div class="work-modal__shell">
+        <button class="work-modal__close" type="button" data-modal-close aria-label="Закрыть кейс">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg>
+        </button>
+
+        <div class="work-modal__media">
+            <div class="work-carousel" data-carousel aria-roledescription="carousel" aria-label="Медиа работы">
+                <div class="work-carousel__viewport" data-carousel-viewport>
+                    <div class="work-carousel__track" data-carousel-track></div>
+
+                    <button class="work-carousel__arrow work-carousel__arrow--prev" type="button" data-carousel-prev aria-label="Предыдущий слайд">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>
+                    </button>
+                    <button class="work-carousel__arrow work-carousel__arrow--next" type="button" data-carousel-next aria-label="Следующий слайд">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+                    </button>
+
+                    <span class="work-carousel__counter" data-carousel-counter aria-live="polite">01 / 01</span>
+                </div>
+
+                <div class="work-carousel__thumbs" data-carousel-thumbs aria-label="Слайды работы"></div>
+            </div>
+        </div>
+
+        <div class="work-modal__info">
+            <div class="work-modal__scroll" data-modal-info></div>
+        </div>
+
+        <div class="work-modal__loader" data-modal-loader>
+            <span class="work-modal__spinner" aria-hidden="true"></span>
+            <p>Загружаем кейс…</p>
+        </div>
+    </div>
+</dialog>

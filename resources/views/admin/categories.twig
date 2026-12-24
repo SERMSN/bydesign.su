@@ -1,0 +1,78 @@
+{% extends 'admin/layout.twig' %}
+
+{% block subtitle %}
+    <p class="admin-subtitle">{{ categories|length }} направления · работы могут входить в несколько категорий</p>
+{% endblock %}
+
+{% block actions %}
+    <a class="btn btn--ghost" href="/admin/works">К работам</a>
+    <a class="btn btn--primary" href="/admin/works/create">Новая работа</a>
+{% endblock %}
+
+{% block content %}
+<div class="admin-grid admin-grid--categories">
+    <section class="card">
+        <div class="card__head"><div><b>Новая категория</b><span>название и slug</span></div></div>
+        <div class="form-body">
+            <form method="post" action="/admin/categories" class="stack-form">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <label class="field">
+                    <span>Название <em>*</em></span>
+                    <input type="text" name="name" maxlength="160" required placeholder="Например, 3D-дизайн">
+                </label>
+                <label class="field">
+                    <span>Slug</span>
+                    <input type="text" name="slug" maxlength="120" placeholder="сгенерируется">
+                </label>
+                <label class="field">
+                    <span>Порядок</span>
+                    <input type="number" name="sort_order" value="0" step="1">
+                </label>
+                <button class="btn btn--primary" type="submit">Добавить категорию</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card__head"><div><b>Все категории</b><span>{{ categories|length }}</span></div></div>
+        <div class="category-list">
+            {% for category in categories %}
+                <div class="category-row">
+                    <form method="post" action="/admin/categories/{{ category.id }}" class="category-form">
+                        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                        <div class="category-form__main">
+                            <label class="field field--inline">
+                                <span>Название</span>
+                                <input type="text" name="name" value="{{ category.name }}" maxlength="160" required>
+                            </label>
+                            <label class="field field--inline">
+                                <span>Slug</span>
+                                <input type="text" name="slug" value="{{ category.slug }}" maxlength="120" required>
+                            </label>
+                            <label class="field field--inline field--tiny">
+                                <span>Порядок</span>
+                                <input type="number" name="sort_order" value="{{ category.sort_order }}" step="1">
+                            </label>
+                        </div>
+                        <div class="category-form__actions">
+                            <span class="muted">{{ category.works_count }} {{ plural(category.works_count, 'работа', 'работы', 'работ') }}</span>
+                            <button class="btn btn--ghost btn--sm" type="submit">Сохранить</button>
+                            <button class="icon-btn icon-btn--danger" type="submit" form="delete-category-{{ category.id }}" data-confirm="Удалить категорию «{{ category.name }}»?" {% if category.works_count > 0 %}disabled title="Сначала отвяжите работы"{% endif %} aria-label="Удалить категорию">
+                                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 5h10M6 5V3h4v2M5 5l.7 9h4.6L11 5"/></svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            {% else %}
+                <div class="admin-empty"><p>Категорий пока нет.</p></div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+{% for category in categories %}
+    <form id="delete-category-{{ category.id }}" method="post" action="/admin/categories/{{ category.id }}/delete" hidden>
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    </form>
+{% endfor %}
+{% endblock %}

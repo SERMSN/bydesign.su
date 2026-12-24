@@ -1,0 +1,16 @@
+{% extends 'layout.twig' %}
+
+{% block content %}
+<section class="error-page container">
+    <p class="eyebrow">Ошибка {{ status }}</p>
+    <h1>{% if status == 404 %}Страница потерялась.{% else %}Что-то пошло не так.{% endif %}</h1>
+    <p>{% if status == 404 %}Возможно, работа переехала или ссылка устарела. Вернитесь к портфолио — там всё на месте.{% else %}Мы уже разбираемся. Попробуйте обновить страницу или вернуться на главную.{% endif %}</p>
+    {% if debug and message %}
+        <pre class="error-page__debug">{{ message }}</pre>
+    {% endif %}
+    <div class="error-page__actions">
+        <a class="btn btn--primary" href="/">На главную</a>
+        <a class="btn btn--ghost" href="/#works">Смотреть работы</a>
+    </div>
+</section>
+{% endblock %}

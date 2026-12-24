@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#151311">
+    <meta name="description" content="{{ meta.description|default('Портфолио by.design: UX/UI, AI-дизайн и видеоролики.') }}">
+    <title>{{ meta.title|default('bydesign — UX/UI, AI-дизайн и видео') }}</title>
+    {% if meta.canonical is defined and meta.canonical %}
+        <link rel="canonical" href="{{ app.url }}{{ meta.canonical }}">
+    {% endif %}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="bydesign">
+    <meta property="og:title" content="{{ meta.title|default('bydesign') }}">
+    <meta property="og:description" content="{{ meta.description|default('') }}">
+    <meta property="og:url" content="{{ app.url }}{{ meta.canonical|default('/') }}">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+    <script>
+        (function () {
+            try {
+                var key = 'bydesign-theme';
+                var stored = localStorage.getItem(key);
+                var theme = stored === 'light' || stored === 'dark'
+                    ? stored
+                    : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+                document.documentElement.dataset.theme = theme;
+                document.documentElement.style.colorScheme = theme;
+            } catch (error) {
+                document.documentElement.dataset.theme = 'dark';
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip-link" href="#main">Перейти к содержимому</a>
+
+{% include 'partials/header.twig' %}
+
+<main id="main">
+    {% block content %}{% endblock %}
+</main>
+
+{% include 'partials/footer.twig' %}
+
+<script src="{{ asset('js/app.js') }}" defer></script>
+</body>
+</html>

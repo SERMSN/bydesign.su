@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1600px;height:1000px;background:#F1EBE1;color:#1A1714;font-family:Inter,Arial,sans-serif;padding:52px 60px 46px;overflow:hidden}
+.top{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:30px}
+.brand{display:flex;align-items:baseline;font-family:Manrope;font-size:26px;letter-spacing:-.06em;line-height:1;color:#1A1714}
+.brand .by{font-weight:500;color:#6E665C}
+.brand .dot{width:7px;height:7px;border-radius:50%;background:#B8371C;margin:0 2px}
+.brand .design{font-weight:800;color:#1A1714}
+.title-wrap{display:flex;align-items:flex-end;gap:18px}
+h1{font-family:Manrope;font-weight:800;font-size:42px;letter-spacing:-.05em;line-height:1}
+.top .meta{text-align:right;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#7B7367;line-height:1.8}
+.top .meta b{color:#1A1714;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.panel{border-radius:20px;padding:24px 26px;height:388px;position:relative;overflow:hidden}
+.panel.dark{background:#151311;color:#F5EFE6;border:1px solid rgba(255,255,255,.08)}
+.panel.light{background:#FFFBF4;color:#1A1714;border:1px solid rgba(26,23,20,.1)}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}
+.panel-head .num{font-size:8px;letter-spacing:.16em;color:#8B8377;text-transform:uppercase}
+.panel-head h2{font-family:Manrope;font-weight:800;font-size:21px;letter-spacing:-.03em;margin-top:5px}
+.panel.dark .panel-head h2{color:#F5EFE6}
+.panel-head .mode{font-size:8px;letter-spacing:.14em;text-transform:uppercase;padding:5px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.16);color:rgba(245,239,230,.6)}
+.panel.light .mode{border-color:rgba(26,23,20,.15);color:#6E665C}
+.swatches{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:22px}
+.sw{min-width:0}
+.sw .chip{height:64px;border-radius:9px;border:1px solid rgba(255,255,255,.1);position:relative;overflow:hidden}
+.panel.light .sw .chip{border-color:rgba(26,23,20,.1)}
+.sw .hex{font-family:ui-monospace,monospace;font-size:7.5px;margin-top:6px;letter-spacing:.01em;color:#F5EFE6;opacity:.9}
+.panel.light .sw .hex{color:#1A1714}
+.sw .name{font-size:6.8px;letter-spacing:.08em;text-transform:uppercase;margin-top:2px;color:#8F877B}
+.type-row{display:flex;align-items:flex-end;justify-content:space-between;border-top:1px solid rgba(255,255,255,.12);padding-top:18px}
+.panel.light .type-row{border-color:rgba(26,23,20,.1)}
+.aa{font-family:Manrope;font-weight:800;font-size:92px;line-height:.8;letter-spacing:-.07em}
+.aa em{font-style:normal;color:#FF5C39}
+.panel.light .aa em{color:#B8371C}
+.type-meta{text-align:right;font-size:8px;line-height:1.9;letter-spacing:.04em;color:#9A9184}
+.type-meta b{display:block;font-family:Manrope;font-weight:800;font-size:18px;letter-spacing:-.03em;color:#F5EFE6;margin-bottom:3px}
+.panel.light .type-meta b{color:#1A1714}
+.type-meta .sample{font-family:Manrope;font-weight:700;font-size:16px;letter-spacing:-.03em;color:#F5EFE6;margin-top:5px}
+.panel.light .type-meta .sample{color:#1A1714}
+.bottom{display:grid;grid-template-columns:1fr 640px;gap:22px;margin-top:22px}
+.card{border-radius:20px;padding:22px 24px;height:344px}
+.type-card{background:#FFFBF4;border:1px solid rgba(26,23,20,.1);position:relative}
+.principles{position:absolute;left:24px;right:24px;bottom:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;border-top:1px solid rgba(26,23,20,.09);padding-top:14px}
+.principles div{display:flex;align-items:baseline;gap:7px}
+.principles b{font-family:ui-monospace,monospace;font-size:7px;color:#B8371C}
+.principles span{font-size:9px;font-weight:600;color:#1A1714}
+.principles em{display:none}
+.card-label{font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:#8B8377;margin-bottom:14px}
+.type-list{display:flex;flex-direction:column}
+.type-item{display:flex;align-items:baseline;gap:18px;padding:10px 0;border-bottom:1px solid rgba(26,23,20,.08)}
+.type-item:last-child{border-bottom:0}
+.type-item .role{width:74px;font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:#8B8377}
+.type-item .spec{font-family:Manrope;font-weight:700;letter-spacing:-.04em;flex:1;color:#1A1714}
+.type-item .spec.s1{font-size:31px}
+.type-item .spec.s2{font-size:23px}
+.type-item .spec.s3{font-family:Inter;font-weight:400;font-size:13px;letter-spacing:0;line-height:1.5;max-width:380px}
+.type-item .spec.s4{font-family:Inter;font-weight:600;font-size:9px;letter-spacing:.16em;text-transform:uppercase}
+.type-item .val{font-family:ui-monospace,monospace;font-size:7.5px;color:#9A9184;white-space:nowrap}
+.comp-card{background:#151311;border:1px solid rgba(255,255,255,.08);color:#F5EFE6}
+.comp-row{display:flex;align-items:center;gap:9px;margin-bottom:15px}
+.comp-row .tag{font-size:7px;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,239,230,.35);width:52px;flex:0 0 52px}
+.btn{height:32px;padding:0 14px;border-radius:9px;font-size:10px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:#FF5C39;color:#1A120E}
+.btn.ghost{border:1px solid rgba(245,239,230,.22);color:#F5EFE6}
+.toggle{width:56px;height:29px;border:1px solid rgba(245,239,230,.22);border-radius:999px;position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 7px;color:#FFDD8E;font-size:9px}
+.toggle .knob{position:absolute;right:4px;top:3px;width:21px;height:21px;border-radius:50%;background:#2A251F;border:1px solid rgba(255,255,255,.12)}
+.filter{height:29px;padding:0 11px;border-radius:999px;border:1px solid rgba(245,239,230,.2);font-size:9px;color:rgba(245,239,230,.6);display:inline-flex;align-items:center;gap:5px}
+.filter.active{background:#FF5C39;border-color:#FF5C39;color:#1A120E;font-weight:600}
+.filter span{font-size:7px;font-family:ui-monospace,monospace;opacity:.65}
+.stars{display:flex;gap:2px;color:#FFDD8E}
+.stars svg{width:12px;height:12px}
+.score{font-size:10px;font-weight:600;margin-left:4px}
+.badge{height:22px;padding:0 8px;border-radius:999px;font-size:7px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;display:inline-flex;align-items:center;background:rgba(245,239,230,.08);color:rgba(245,239,230,.7)}
+.badge.coral{background:rgba(255,92,57,.16);color:#FF8A6A}
+.badge.cream{background:rgba(255,221,142,.14);color:#FFDD8E}
+.arrows{display:flex;gap:5px}
+.circ{width:24px;height:24px;border-radius:50%;border:1px solid rgba(245,239,230,.2);display:grid;place-items:center;font-size:9px;color:rgba(245,239,230,.7)}
+.dots{display:flex;gap:4px;align-items:center;margin-left:5px}
+.dots i{width:4px;height:4px;border-radius:50%;background:rgba(245,239,230,.2)}
+.dots i.active{width:13px;border-radius:4px;background:#FF5C39}
+.comp-note{margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;font-size:7.5px;color:rgba(245,239,230,.35);letter-spacing:.03em}
+.comp-note b{color:rgba(245,239,230,.55);font-weight:500}
+</style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <div class="brand"><span class="by">by</span><span class="dot"></span><span class="design">design</span></div>
+      <div style="font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#7B7367;margin-top:8px">Портфолио · UX/UI · AI · Motion</div>
+    </div>
+    <div class="title-wrap"><h1>Визуальная система</h1></div>
+    <div class="meta">Референс <b>project23080846</b><br>Версия <b>1.0 / 2026</b><br>Тёплый сигнал</div>
+  </div>
+
+  <div class="grid">
+    <section class="panel dark">
+      <div class="panel-head">
+        <div><div class="num">01 / Палитра</div><h2>Dark — основная тема</h2></div>
+        <span class="mode">Charcoal + Signal</span>
+      </div>
+      <div class="swatches">
+        <div class="sw"><div class="chip" style="background:#151311"></div><div class="hex">#151311</div><div class="name">Void</div></div>
+        <div class="sw"><div class="chip" style="background:#211D19"></div><div class="hex">#211D19</div><div class="name">Surface</div></div>
+        <div class="sw"><div class="chip" style="background:#FF5C39"></div><div class="hex">#FF5C39</div><div class="name">Signal</div></div>
+        <div class="sw"><div class="chip" style="background:#E25757"></div><div class="hex">#E25757</div><div class="name">Clay</div></div>
+        <div class="sw"><div class="chip" style="background:#FFDD8E"></div><div class="hex">#FFDD8E</div><div class="name">Cream</div></div>
+        <div class="sw"><div class="chip" style="background:#F5EFE6"></div><div class="hex">#F5EFE6</div><div class="name">Paper</div></div>
+        <div class="sw"><div class="chip" style="background:#A79E92"></div><div class="hex">#A79E92</div><div class="name">Muted</div></div>
+      </div>
+      <div class="type-row">
+        <div class="aa">A<em>a</em></div>
+        <div class="type-meta"><b>Manrope</b>Display / 800 / −5.5%<br>Inter — текст / 400<br><span class="sample">Дизайн, который двигает.</span></div>
+      </div>
+    </section>
+
+    <section class="panel light">
+      <div class="panel-head">
+        <div><div class="num">02 / Палитра</div><h2>Light — переключатель</h2></div>
+        <span class="mode">Linen + Ink</span>
+      </div>
+      <div class="swatches">
+        <div class="sw"><div class="chip" style="background:#F4EFE6"></div><div class="hex">#F4EFE6</div><div class="name">Linen</div></div>
+        <div class="sw"><div class="chip" style="background:#FFFBF4"></div><div class="hex">#FFFBF4</div><div class="name">Surface</div></div>
+        <div class="sw"><div class="chip" style="background:#B8371C"></div><div class="hex">#B8371C</div><div class="name">Signal</div></div>
+        <div class="sw"><div class="chip" style="background:#D94F4F"></div><div class="hex">#D94F4F</div><div class="name">Clay</div></div>
+        <div class="sw"><div class="chip" style="background:#F5CE86"></div><div class="hex">#F5CE86</div><div class="name">Cream</div></div>
+        <div class="sw"><div class="chip" style="background:#1A1714"></div><div class="hex">#1A1714</div><div class="name">Ink</div></div>
+        <div class="sw"><div class="chip" style="background:#6E665C"></div><div class="hex">#6E665C</div><div class="name">Muted</div></div>
+      </div>
+      <div class="type-row">
+        <div class="aa">A<em>a</em></div>
+        <div class="type-meta"><b>Manrope</b>Display / 800 / −5.5%<br>Inter — текст / 400<br><span class="sample">Светлая тема — та же система.</span></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="bottom">
+    <section class="card type-card">
+      <div class="card-label">03 / Типографика и ритм</div>
+      <div class="type-list">
+        <div class="type-item"><div class="role">Display</div><div class="spec s1">Дизайн, который двигает.</div><div class="val">96 / 800 / −5.5%</div></div>
+        <div class="type-item"><div class="role">Heading</div><div class="spec s2">Избранные работы</div><div class="val">40 / 800 / −4.5%</div></div>
+        <div class="type-item"><div class="role">Body</div><div class="spec s3">Проектирую интерфейсы, AI-визуал и видео — соединяю смысл, эстетику и движение в один продукт.</div><div class="val">15–16 / 400 / 1.6</div></div>
+        <div class="type-item"><div class="role">Label</div><div class="spec s4">Selected work · 2023—2026</div><div class="val">10 / 600 / +20%</div></div>
+      </div>
+      <div class="principles">
+        <div><b>01</b><span>Тёплый контраст</span><em>charcoal × coral</em></div>
+        <div><b>02</b><span>Крупный жест</span><em>96 px display</em></div>
+        <div><b>03</b><span>Мягкая геометрия</span><em>радиусы 12–28</em></div>
+      </div>
+    </section>
+
+    <section class="card comp-card">
+      <div class="card-label" style="color:rgba(245,239,230,.35)">04 / Компоненты</div>
+      <div class="comp-row"><span class="tag">Кнопки</span>
+        <span class="btn primary">Смотреть кейс ↗</span>
+        <span class="btn ghost">Обсудить проект</span>
+        <span class="toggle">☾<span class="knob"></span></span>
+      </div>
+      <div class="comp-row"><span class="tag">Фильтр</span>
+        <span class="filter active">Все <span>12</span></span>
+        <span class="filter">UX/UI <span>5</span></span>
+        <span class="filter">AI-дизайн <span>4</span></span>
+        <span class="filter">Видео <span>3</span></span>
+      </div>
+      <div class="comp-row"><span class="tag">Рейтинг</span>
+        <span class="stars">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2z"/></svg>
+        </span>
+        <span class="score">5.0</span>
+        <span class="badge">UX/UI</span><span class="badge coral">AI-дизайн</span><span class="badge cream">Видео</span>
+      </div>
+      <div class="comp-row" style="margin-bottom:0"><span class="tag">Карусель</span>
+        <span class="arrows"><span class="circ">←</span><span class="circ">→</span></span>
+        <span class="dots"><i class="active"></i><i></i><i></i><i></i><i></i></span>
+        <span style="font-family:ui-monospace,monospace;font-size:8px;color:rgba(245,239,230,.4)">01 / 05</span>
+      </div>
+      <div class="comp-note"><span>Радиусы: <b>28 / 18 / 12 / 999</b></span><span>Сетка: <b>1240 / 12 колонок</b></span><span>Ритм: <b>8 pt</b></span></div>
+    </section>
+  </div>
+</body>
+</html>
