@@ -67,7 +67,8 @@ jobs:
           set -euo pipefail
           REMOTE_DIR="$1"
           mkdir -p "$REMOTE_DIR" "$REMOTE_DIR/storage" "$REMOTE_DIR/storage/cache" \
-            "$REMOTE_DIR/storage/logs" "$REMOTE_DIR/storage/uploads" "$REMOTE_DIR/storage/media"
+            "$REMOTE_DIR/storage/cache/twig" "$REMOTE_DIR/storage/logs" \
+            "$REMOTE_DIR/storage/uploads" "$REMOTE_DIR/storage/media"
           test -f "$REMOTE_DIR/.env" || {
             echo "Нет $REMOTE_DIR/.env — создай его до первого деплоя" >&2
             exit 1
@@ -162,9 +163,9 @@ jobs:
 
           if [ "$CAN_PRIVILEGED" -eq 1 ]; then
             $SUDO "$PHP_BIN" bin/migrate.php
+            $SUDO mkdir -p storage/cache/twig
             $SUDO chown -R www-data:www-data storage
             $SUDO chmod -R 775 storage
-            $SUDO mkdir -p storage/cache/twig
             $SUDO find storage/cache/twig -mindepth 1 -delete
             if command -v systemctl >/dev/null 2>&1; then
               for service in $(systemctl list-units --type=service --state=running --no-legend 2>/dev/null \
