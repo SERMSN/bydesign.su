@@ -116,8 +116,20 @@ $works = [
         'video_duration' => 56,
         'images' => [
             [
+                'path' => 'images/gallery/2026/12/86cbcc3b6a7845452180c2c28de8c3d8.webp',
+                'alt' => 'Кадр из AI-клипа «Горький мёд»: сцена и ретро-микрофон',
+            ],
+            [
                 'path' => 'images/gallery/2026/12/d87236aacf249d4e353371f1e4d8e7d4.webp',
                 'alt' => 'Кадр из AI-клипа «Горький мёд»: дождливый город',
+            ],
+            [
+                'path' => 'images/gallery/2026/12/3a1ccae628f1ef5e16ac498271ea9eb8.webp',
+                'alt' => 'Кадр из AI-клипа «Горький мёд»: кофейня у окна',
+            ],
+            [
+                'path' => 'images/gallery/2026/12/61358b7fc19dbe7eda000822b592e55c.webp',
+                'alt' => 'Кадр из AI-клипа «Горький мёд»: порог гостиничного номера',
             ],
             [
                 'path' => 'images/gallery/2026/12/6d42f2d741714e83adf0cb0bc3324c8c.webp',

@@ -2,9 +2,9 @@
 
 Исходники оформления карточки `gorkiy-med` для сайта bydesign.
 
-- `slides/` — HTML/CSS-макеты обложки, двух слайдов и постера; кадры лежат в `slides/frames`.
-- `cover.png`, `city.png`, `embrace.png`, `poster.png` — итоговые изображения.
-- `site-card.png`, `site-modal.png` — как карточка выглядит на сайте.
+- `slides/` — HTML/CSS-макеты обложки, пяти слайдов галереи и постера; кадры лежат в `slides/frames`.
+- `cover.png`, `stage.png`, `city.png`, `cafe.png`, `corridor.png`, `embrace.png`, `poster.png` — итоговые изображения.
+- `site-card.png`, `site-modal.png`, `site-gallery.png`, `site-modal-short.png` — как карточка выглядит на сайте.
 
 Видео и WebP-версии изображений загружены в работающий сайт (БД и volume `storage/media`).
 Для развёртывания медиа примера продублированы в `database/seed/media` и копируются
