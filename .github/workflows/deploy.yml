@@ -1,0 +1,184 @@
+name: Deploy Production
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      REMOTE_DIR: /var/www/bydesign
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST || vars.DEPLOY_HOST }}
+      DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || vars.DEPLOY_PORT }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER || vars.DEPLOY_USER }}
+      DEPLOY_PASSWORD: ${{ secrets.DEPLOY_PASSWORD || vars.DEPLOY_PASSWORD }}
+      SSHPASS: ${{ secrets.DEPLOY_PASSWORD || vars.DEPLOY_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, zip, gd, pdo_mysql
+          coverage: none
+          tools: composer:v2
+
+      - name: Install Composer dependencies
+        run: composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader --no-scripts
+
+      - name: Lint PHP
+        run: |
+          set -euo pipefail
+          find app bin bootstrap config public routes -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Install deploy tools
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sshpass rsync
+
+      - name: Validate deploy secrets
+        run: |
+          set -euo pipefail
+          [[ -n "${DEPLOY_HOST}" ]] || { echo "DEPLOY_HOST is empty"; exit 1; }
+          [[ -n "${DEPLOY_USER}" ]] || { echo "DEPLOY_USER is empty"; exit 1; }
+          [[ -n "${DEPLOY_PASSWORD}" ]] || { echo "DEPLOY_PASSWORD is empty"; exit 1; }
+          echo "Target: ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PORT:-22} -> ${REMOTE_DIR}"
+
+      - name: Ensure remote directories and .env
+        run: |
+          set -euo pipefail
+          PORT="${DEPLOY_PORT:-22}"
+          sshpass -e ssh -o StrictHostKeyChecking=accept-new -p "${PORT}" \
+            "${DEPLOY_USER}@${DEPLOY_HOST}" "bash -s -- '${REMOTE_DIR}'" <<'REMOTE'
+          set -euo pipefail
+          REMOTE_DIR="$1"
+          mkdir -p "$REMOTE_DIR" "$REMOTE_DIR/storage" "$REMOTE_DIR/storage/cache" \
+            "$REMOTE_DIR/storage/logs" "$REMOTE_DIR/storage/uploads" "$REMOTE_DIR/storage/media"
+          test -f "$REMOTE_DIR/.env" || {
+            echo "Нет $REMOTE_DIR/.env — создай его до первого деплоя" >&2
+            exit 1
+          }
+          REMOTE
+
+      - name: Ensure rsync on remote
+        run: |
+          set -euo pipefail
+          PORT="${DEPLOY_PORT:-22}"
+          sshpass -e ssh -o StrictHostKeyChecking=accept-new -p "${PORT}" \
+            "${DEPLOY_USER}@${DEPLOY_HOST}" 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          if command -v rsync >/dev/null 2>&1; then
+            exit 0
+          fi
+          if ! command -v apt-get >/dev/null 2>&1; then
+            echo "rsync не установлен, apt-get недоступен" >&2
+            exit 1
+          fi
+          if [ "$(id -u)" -eq 0 ]; then
+            apt-get update
+            apt-get install -y rsync
+          elif command -v sudo >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y rsync
+          else
+            echo "rsync не установлен, нужен root/sudo" >&2
+            exit 1
+          fi
+          REMOTE
+
+      - name: Upload project
+        run: |
+          set -euo pipefail
+          PORT="${DEPLOY_PORT:-22}"
+          sshpass -e rsync -az --delete \
+            --exclude='/.git/' \
+            --exclude='/.github/' \
+            --exclude='/.env' \
+            --exclude='/storage/' \
+            --exclude='/.well-known/' \
+            --exclude='/public/.well-known/' \
+            --exclude='/.design/' \
+            --exclude='/.docker/' \
+            --exclude='/.idea/' \
+            --exclude='/.vscode/' \
+            --exclude='/.restore/' \
+            --exclude='/.tools/' \
+            --exclude='/Themes-Icons-Pack/' \
+            --exclude='/референс/' \
+            --exclude='/docker/' \
+            --exclude='/node_modules/' \
+            --exclude='/compose*.yaml' \
+            --exclude='/Makefile' \
+            --exclude='/README.md' \
+            --exclude='/.gitignore' \
+            --exclude='/.dockerignore' \
+            --exclude='/dsh-session-*.zip' \
+            -e "ssh -o StrictHostKeyChecking=accept-new -p ${PORT}" \
+            ./ "${DEPLOY_USER}@${DEPLOY_HOST}:${REMOTE_DIR}/"
+
+      - name: Migrate, permissions and cache
+        run: |
+          set -euo pipefail
+          PORT="${DEPLOY_PORT:-22}"
+          sshpass -e ssh -o StrictHostKeyChecking=accept-new -p "${PORT}" \
+            "${DEPLOY_USER}@${DEPLOY_HOST}" "bash -s -- '${REMOTE_DIR}'" <<'REMOTE'
+          set -euo pipefail
+          REMOTE_DIR="$1"
+          cd "$REMOTE_DIR"
+
+          mkdir -p storage/cache storage/logs storage/uploads storage/media
+
+          PHP_BIN="$(command -v php8.4 || command -v php || true)"
+          if [ -z "$PHP_BIN" ]; then
+            echo "PHP CLI не найден" >&2
+            exit 1
+          fi
+          echo "PHP: $("$PHP_BIN" -r 'echo PHP_VERSION;')"
+
+          if [ "$(id -u)" -eq 0 ]; then
+            CAN_PRIVILEGED=1
+            SUDO=""
+          elif command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+            CAN_PRIVILEGED=1
+            SUDO="sudo"
+          else
+            CAN_PRIVILEGED=0
+            SUDO=""
+          fi
+
+          if [ "$CAN_PRIVILEGED" -eq 1 ]; then
+            $SUDO "$PHP_BIN" bin/migrate.php
+            $SUDO chown -R www-data:www-data storage
+            $SUDO chmod -R 775 storage
+            $SUDO mkdir -p storage/cache/twig
+            $SUDO find storage/cache/twig -mindepth 1 -delete
+            if command -v systemctl >/dev/null 2>&1; then
+              for service in $(systemctl list-units --type=service --state=running --no-legend 2>/dev/null \
+                | awk '{print $1}' \
+                | grep -E '^php[0-9.]+-fpm\.service$' || true); do
+                $SUDO systemctl reload "$service" || true
+              done
+            fi
+          else
+            echo "WARN: нет root/sudo — права storage и Twig cache не обновлены" >&2
+            "$PHP_BIN" bin/migrate.php
+            mkdir -p storage/cache/twig 2>/dev/null || true
+            find storage/cache/twig -mindepth 1 -delete 2>/dev/null || true
+          fi
+
+          echo "Deploy complete: $(date -Is)"
+          REMOTE

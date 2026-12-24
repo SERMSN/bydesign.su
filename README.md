@@ -32,7 +32,7 @@
 - Адаптив, мобильное меню, focus-visible, skip-link, `prefers-reduced-motion`.
 - `/health` — проверка приложения и БД.
 
-Дальше: этап 5–6 — SEO, sitemap, тесты, деплой и полировка.
+Дальше: этап 5–6 — SEO, sitemap, тесты и полировка.
 
 ## Быстрый старт
 
@@ -87,6 +87,43 @@ php deploy/check-app.php
 базовый набор пакетов Ubuntu. Для PHP 8.4 нужны версионные пакеты `php8.4-*`.
 `check-app.php` требует `vendor/autoload.php` и проверяет подключение к БД, таблицы,
 права на `storage`, наличие медиафайлов и пример `gorkiy-med`.
+
+## Деплой через GitHub Actions
+
+Workflow: [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
+Запускается при push в `main` и вручную через `workflow_dispatch`.
+
+Требуемые secrets или variables репозитория:
+
+| Имя | Назначение |
+| --- | --- |
+| `DEPLOY_HOST` | IP/домен сервера |
+| `DEPLOY_PORT` | SSH-порт, по умолчанию 22 |
+| `DEPLOY_USER` | SSH-пользователь |
+| `DEPLOY_PASSWORD` | пароль SSH |
+
+Что делает workflow:
+
+- собирает production-`vendor` через `composer install --no-dev` на PHP 8.4;
+- проверяет синтаксис PHP;
+- синхронизирует проект в `/var/www/bydesign/` через `rsync --delete`;
+- сохраняет на сервере `.env`, `storage/` и `.well-known/` — они исключены из синхронизации;
+- запускает `php bin/migrate.php`;
+- выставляет владельца `www-data` и права на `storage`, очищает Twig-кэш;
+- перезагружает PHP-FPM, если у SSH-пользователя есть root или sudo без пароля.
+
+Перед первым деплоем на сервере должны быть:
+
+- Nginx с `root /var/www/bydesign/public;`;
+- файл `/var/www/bydesign/.env` с production-настройками (`APP_DEBUG=false`,
+  `DB_HOST=127.0.0.1`);
+- MySQL с базой и пользователем из `.env`;
+- каталог `storage/media` с текущими медиа или seeds для первичного заполнения.
+
+Workflow не копирует `.env` и не перезаписывает `storage/media`. Базу данных он
+мигрирует, но не заливает дамп и не запускает `seed.php` — первичный контент нужно
+импортировать или засеять отдельно. Для проверки сервера перед первым запуском
+используй `deploy/check-host.sh`.
 
 ## Разработка
 
